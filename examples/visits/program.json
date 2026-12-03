@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "inputs": {
+    "events": {
+      "list": {
+        "record": {
+          "order": "str",
+          "visit": "str",
+          "failed": "bool"
+        }
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "events",
+      "op": "input",
+      "args": {},
+      "params": {"name": "events"}
+    },
+    {
+      "id": "failed_flag",
+      "op": "const",
+      "args": {},
+      "params": {"value": true}
+    },
+    {
+      "id": "failed_events",
+      "op": "filter_eq",
+      "args": {"rows": "events", "value": "failed_flag"},
+      "params": {"field": "failed"}
+    },
+    {
+      "id": "visits",
+      "op": "unique",
+      "args": {"rows": "failed_events"},
+      "params": {"keys": ["order", "visit"]}
+    },
+    {
+      "id": "total",
+      "op": "count",
+      "args": {"rows": "visits"}
+    }
+  ],
+  "output": "total"
+}

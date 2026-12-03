@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "duplicate_event_and_second_visit",
+      "inputs": {
+        "events": [
+          {"order": "A", "visit": "1", "failed": true},
+          {"order": "A", "visit": "1", "failed": true},
+          {"order": "A", "visit": "2", "failed": true},
+          {"order": "B", "visit": "1", "failed": false}
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "id": "same_visit_id_on_different_orders",
+      "inputs": {
+        "events": [
+          {"order": "A", "visit": "1", "failed": true},
+          {"order": "B", "visit": "1", "failed": true},
+          {"order": "C", "visit": "1", "failed": true}
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

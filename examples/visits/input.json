@@ -1,0 +1,8 @@
+{
+  "events": [
+    {"order": "A", "visit": "1", "failed": true},
+    {"order": "A", "visit": "1", "failed": true},
+    {"order": "A", "visit": "2", "failed": true},
+    {"order": "B", "visit": "1", "failed": false}
+  ]
+}
