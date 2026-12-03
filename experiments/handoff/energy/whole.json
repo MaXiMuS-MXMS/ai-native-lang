@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "inputs": {"readings": {"list": "int"}},
+  "nodes": [
+    {"id": "readings", "op": "input", "args": {}, "params": {"name": "readings"}},
+    {"id": "zero", "op": "const", "args": {}, "params": {"value": 0}},
+    {
+      "id": "result",
+      "op": "fold",
+      "args": {"items": "readings", "initial": "zero"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": "int", "acc": "int"},
+          "nodes": [
+            {"id": "item", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "acc", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {"id": "threshold", "op": "const", "args": {}, "params": {"value": 0}},
+            {"id": "negative", "op": "lt", "args": {"left": "item", "right": "threshold"}},
+            {"id": "square", "op": "mul", "args": {"left": "item", "right": "item"}},
+            {"id": "with_square", "op": "add", "args": {"left": "acc", "right": "square"}},
+            {"id": "next_energy", "op": "choose", "args": {"condition": "negative", "then": "with_square", "else": "acc"}}
+          ],
+          "output": "next_energy"
+        }
+      }
+    }
+  ],
+  "output": "result"
+}

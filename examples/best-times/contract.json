@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "mixed_athletes_in_order",
+      "inputs": {
+        "athletes": [
+          [
+            {
+              "time": 21,
+              "finished": true
+            },
+            {
+              "time": 5,
+              "finished": false
+            },
+            {
+              "time": 14,
+              "finished": true
+            },
+            {
+              "time": 0,
+              "finished": true
+            },
+            {
+              "time": 18,
+              "finished": true
+            }
+          ],
+          [],
+          [
+            {
+              "time": 8,
+              "finished": false
+            },
+            {
+              "time": -1,
+              "finished": true
+            }
+          ],
+          [
+            {
+              "time": 11,
+              "finished": true
+            },
+            {
+              "time": 9,
+              "finished": true
+            },
+            {
+              "time": 9,
+              "finished": true
+            }
+          ]
+        ]
+      },
+      "expected": [
+        14,
+        0,
+        0,
+        9
+      ]
+    },
+    {
+      "id": "empty_meet",
+      "inputs": {
+        "athletes": []
+      },
+      "expected": []
+    },
+    {
+      "id": "no_qualifying_run",
+      "inputs": {
+        "athletes": [
+          [
+            {
+              "time": 0,
+              "finished": true
+            },
+            {
+              "time": -7,
+              "finished": true
+            },
+            {
+              "time": 1,
+              "finished": false
+            }
+          ]
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "id": "first_last_and_tied_bests",
+      "inputs": {
+        "athletes": [
+          [
+            {
+              "time": 4,
+              "finished": true
+            },
+            {
+              "time": 6,
+              "finished": true
+            }
+          ],
+          [
+            {
+              "time": -2,
+              "finished": true
+            },
+            {
+              "time": 1,
+              "finished": false
+            },
+            {
+              "time": 8,
+              "finished": true
+            },
+            {
+              "time": 3,
+              "finished": true
+            }
+          ],
+          [
+            {
+              "time": 7,
+              "finished": true
+            },
+            {
+              "time": 7,
+              "finished": true
+            }
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        3,
+        7
+      ]
+    }
+  ]
+}

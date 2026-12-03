@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-native-lang"
+dynamic = ["version"]
+description = "Typed, executable graphs and resumable programming for AI agents"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+ainative = "ainative.__main__:main"
+
+[tool.setuptools]
+packages = ["ainative"]
+
+[tool.setuptools.dynamic]
+version = {attr = "ainative.__version__"}

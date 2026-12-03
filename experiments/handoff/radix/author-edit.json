@@ -1,0 +1,43 @@
+{
+  "base_revision": 0,
+  "path": ["result"],
+  "nodes": [
+    {
+      "id": "coefficients",
+      "op": "input",
+      "args": {},
+      "params": {"name": "coefficients"}
+    },
+    {
+      "id": "zero",
+      "op": "const",
+      "args": {},
+      "params": {"value": 0}
+    },
+    {
+      "id": "result",
+      "op": "fold",
+      "args": {"items": "coefficients", "initial": "zero"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": "int", "acc": "int"},
+          "nodes": [
+            {"id": "item", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "acc", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {
+              "id": "next_value",
+              "op": "hole",
+              "args": {},
+              "params": {
+                "type": "int",
+                "goal": "Value represented by the whole base-3 coefficient prefix through the current item. The accumulator holds the value of the preceding prefix."
+              }
+            }
+          ],
+          "output": "next_value"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "mixed_readings_with_repetition",
+      "inputs": {"readings": [4, -3, 0, -2, -3]},
+      "expected": 22
+    },
+    {
+      "id": "all_nonnegative",
+      "inputs": {"readings": [0, 5]},
+      "expected": 0
+    }
+  ]
+}

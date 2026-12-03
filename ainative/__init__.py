@@ -1,1 +1,3 @@
-"""Interpreter and editing tools for ai-native-lang v0.1."""
+"""Typed graph interpreter and programming tools for AI agents."""
+
+__version__ = "0.2.0"

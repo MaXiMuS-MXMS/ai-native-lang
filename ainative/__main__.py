@@ -7,7 +7,9 @@ import sys
 from pathlib import Path
 
 from .core import LangError, Program
+from . import __version__, drafts
 from .editing import inspect_node, patch, verify
+from .protocol import agent_protocol
 from .schema import graph_schema
 
 
@@ -31,7 +33,7 @@ def load_json(path):
 
     try:
         return json.loads(
-            Path(path).read_bytes(),
+            sys.stdin.buffer.read() if path == "-" else Path(path).read_bytes(),
             object_pairs_hook=unique_fields,
             parse_constant=reject_constant,
             parse_float=finite_float,
@@ -42,8 +44,26 @@ def load_json(path):
 
 def arguments():
     parser = argparse.ArgumentParser(prog="python -m ainative")
+    parser.add_argument("--version", action="version", version=f"ai-native-lang {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("schema", help="Emit the graph grammar as JSON Schema")
+    commands.add_parser("protocol", help="Discover the authoring commands and message formats")
+    schema = commands.add_parser("schema", help="Emit the graph grammar as JSON Schema")
+    schema.add_argument("--version", type=int, choices=(1, 2), default=1)
+    for name, description, fields in [
+        ("start", "Create a typed draft from a signature and a contract", ("signature", "contract")),
+        ("status", "List unfinished goals in a draft", ("draft",)),
+        ("context", "Describe the lexical scope of a hole", ("draft", "path")),
+        ("describe", "Inspect any draft node by scoped path", ("draft", "path")),
+        ("fill", "Apply a fill or a sequence of fills and emit the resulting draft", ("draft", "edit")),
+        ("reopen", "Replace a calculation with a typed goal in a new revision", ("draft", "edit")),
+        ("finish", "Verify a complete draft and emit its executable graph", ("draft",)),
+    ]:
+        command = commands.add_parser(name, help=description)
+        for field in fields:
+            if field == "path":
+                command.add_argument("path", nargs="+", help="node IDs from outer scope to hole")
+            else:
+                command.add_argument(field)
     for name, description, extra in [
         ("check", "Validate the graph and infer node types", []),
         ("run", "Evaluate a graph on one input object", ["input"]),
@@ -55,30 +75,65 @@ def arguments():
         command.add_argument("program")
         for field in extra:
             command.add_argument(field)
+    trace = commands.add_parser("trace", help="Observe a node during execution")
+    trace.add_argument("program")
+    trace.add_argument("input")
+    trace.add_argument("path", nargs="+", help="node IDs from outer scope to observed node")
+    trace.add_argument("--limit", type=int, default=4)
     return parser.parse_args()
+
+
+def dispatch(args):
+    if args.command == "protocol":
+        return agent_protocol(), 0
+    if args.command == "schema":
+        return graph_schema(args.version), 0
+    if args.command == "start":
+        return drafts.start(load_json(args.signature), load_json(args.contract)), 0
+    if args.command in ("status", "context", "describe", "fill", "reopen", "finish"):
+        draft = load_json(args.draft)
+        if args.command == "status":
+            return drafts.status(draft), 0
+        if args.command == "context":
+            return drafts.context(draft, args.path), 0
+        if args.command == "describe":
+            return drafts.describe(draft, args.path), 0
+        if args.command == "finish":
+            return drafts.finish(draft), 0
+        edit = load_json(args.edit)
+        if args.command == "reopen":
+            return drafts.reopen(draft, edit), 0
+        if not isinstance(edit, list):
+            return drafts.fill(draft, edit), 0
+        if not edit:
+            raise LangError("INVALID_FILL", "A sequence must contain at least one fill.")
+        for index, step in enumerate(edit):
+            try:
+                draft = drafts.fill(draft, step)
+            except LangError as error:
+                raise LangError(error.code, error.message, **error.details, edit_index=index) from error
+        return draft, 0
+    source = load_json(args.program)
+    if args.command == "patch":
+        return patch(source, load_json(args.change), load_json(args.contract)), 0
+    program = Program(source)
+    if args.command == "check":
+        return {"ok": True, "output": program.output, "types": program.node_types}, 0
+    if args.command == "run":
+        return {"ok": True, "value": program.run(load_json(args.input))}, 0
+    if args.command == "trace":
+        trace = program.trace(load_json(args.input), args.path, limit=args.limit)
+        return trace, 0 if trace["ok"] else 2
+    if args.command == "inspect":
+        return inspect_node(program, args.node), 0
+    report = verify(program, load_json(args.contract))
+    return report, 0 if report["ok"] else 1
 
 
 def main():
     args = arguments()
-    if args.command == "schema":
-        print(json.dumps(graph_schema(), indent=2))
-        return 0
-    status = 0
     try:
-        source = load_json(args.program)
-        if args.command == "patch":
-            result = patch(source, load_json(args.change), load_json(args.contract))
-        else:
-            program = Program(source)
-            if args.command == "check":
-                result = {"ok": True, "output": program.output, "types": program.node_types}
-            elif args.command == "run":
-                result = {"ok": True, "value": program.run(load_json(args.input))}
-            elif args.command == "inspect":
-                result = inspect_node(program, args.node)
-            else:
-                result = verify(program, load_json(args.contract))
-                status = 0 if result["ok"] else 1
+        result, status = dispatch(args)
     except LangError as error:
         result = {"ok": False, "error": error.as_dict()}
         status = 2

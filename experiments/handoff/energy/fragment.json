@@ -1,0 +1,13 @@
+[
+  {
+    "base_revision": 1,
+    "path": ["result", "next_energy"],
+    "nodes": [
+      {"id": "energy_zero", "op": "const", "args": {}, "params": {"value": 0}},
+      {"id": "is_negative", "op": "lt", "args": {"left": "item", "right": "energy_zero"}},
+      {"id": "negative_reading", "op": "choose", "args": {"condition": "is_negative", "then": "item", "else": "energy_zero"}},
+      {"id": "squared_negative", "op": "mul", "args": {"left": "negative_reading", "right": "negative_reading"}},
+      {"id": "next_energy", "op": "add", "args": {"left": "acc", "right": "squared_negative"}}
+    ]
+  }
+]

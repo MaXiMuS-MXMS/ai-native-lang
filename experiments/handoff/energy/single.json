@@ -1,0 +1,41 @@
+[
+  {
+    "base_revision": 1,
+    "path": ["result", "next_energy"],
+    "nodes": [
+      {"id": "is_negative", "op": "hole", "args": {}, "params": {"type": "bool", "goal": "Whether the current reading is strictly negative."}},
+      {"id": "energy_with_square", "op": "hole", "args": {}, "params": {"type": "int", "goal": "Sum of the preceding energy and the current reading squared."}},
+      {"id": "next_energy", "op": "choose", "args": {"condition": "is_negative", "then": "energy_with_square", "else": "acc"}}
+    ]
+  },
+  {
+    "base_revision": 2,
+    "path": ["result", "is_negative"],
+    "nodes": [
+      {"id": "negative_threshold", "op": "hole", "args": {}, "params": {"type": "int", "goal": "The integer zero used in the strict comparison."}},
+      {"id": "is_negative", "op": "lt", "args": {"left": "item", "right": "negative_threshold"}}
+    ]
+  },
+  {
+    "base_revision": 3,
+    "path": ["result", "negative_threshold"],
+    "nodes": [
+      {"id": "negative_threshold", "op": "const", "args": {}, "params": {"value": 0}}
+    ]
+  },
+  {
+    "base_revision": 4,
+    "path": ["result", "energy_with_square"],
+    "nodes": [
+      {"id": "reading_squared", "op": "hole", "args": {}, "params": {"type": "int", "goal": "Square of the current reading."}},
+      {"id": "energy_with_square", "op": "add", "args": {"left": "acc", "right": "reading_squared"}}
+    ]
+  },
+  {
+    "base_revision": 5,
+    "path": ["result", "reading_squared"],
+    "nodes": [
+      {"id": "reading_squared", "op": "mul", "args": {"left": "item", "right": "item"}}
+    ]
+  }
+]

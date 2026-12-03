@@ -1,0 +1,51 @@
+{
+  "athletes": [
+    [
+      {
+        "time": 21,
+        "finished": true
+      },
+      {
+        "time": 5,
+        "finished": false
+      },
+      {
+        "time": 14,
+        "finished": true
+      },
+      {
+        "time": 0,
+        "finished": true
+      },
+      {
+        "time": 18,
+        "finished": true
+      }
+    ],
+    [],
+    [
+      {
+        "time": 8,
+        "finished": false
+      },
+      {
+        "time": -1,
+        "finished": true
+      }
+    ],
+    [
+      {
+        "time": 11,
+        "finished": true
+      },
+      {
+        "time": 9,
+        "finished": true
+      },
+      {
+        "time": 9,
+        "finished": true
+      }
+    ]
+  ]
+}

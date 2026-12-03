@@ -1,0 +1,11 @@
+[
+  {
+    "base_revision": 1,
+    "path": ["result", "next_value"],
+    "nodes": [
+      {"id": "base_three", "op": "const", "args": {}, "params": {"value": 3}},
+      {"id": "shifted_prefix", "op": "mul", "args": {"left": "acc", "right": "base_three"}},
+      {"id": "next_value", "op": "add", "args": {"left": "shifted_prefix", "right": "item"}}
+    ]
+  }
+]

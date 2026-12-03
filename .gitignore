@@ -3,3 +3,6 @@ __pycache__/
 /.venv/
 /broken.json
 /fixed.json
+*.egg-info/
+/dist/
+/build/

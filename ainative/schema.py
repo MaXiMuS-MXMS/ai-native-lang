@@ -1,8 +1,8 @@
-"""Generate the JSON Schema for a v1 graph from the interpreter's signatures."""
+"""Generate versioned graph schemas from the interpreter's operation signatures."""
 
 from typing import Any
 
-from .core import MAX_INT_BITS, MAX_TYPE_DEPTH, _SCALARS, _SIGNATURES
+from . import core
 
 
 _OPERATIONS = {
@@ -17,8 +17,28 @@ _OPERATIONS = {
     "filter_eq": "Keep records whose scalar field equals value, preserving input order.",
     "unique": "Keep the first record for each tuple of scalar key fields, preserving input order.",
     "count": "Return the number of items in a list.",
+    "hole": (
+        "Declare the type of an unfinished expression and describe the missing computation "
+        "in goal. A hole in any scope blocks execution of the graph."
+    ),
+    "get": "Read the named field of a record. The result has the field's declared type.",
+    "map": (
+        "Evaluate the body once per list element, in order. Its only input is item, of the "
+        "element type. All node references and input names are local to the body. Return "
+        "a list whose element type is the body's output type."
+    ),
+    "fold": (
+        "Visit the list in order, starting with initial. The body declares item of the "
+        "element type and acc of the initial type as its only inputs. All node references "
+        "and input names are local to the body. Each body output must have the initial "
+        "type and becomes the next acc. Return the final acc, or initial for an empty list."
+    ),
 }
-_PARAMETER_TYPES = {"name": "name", "field": "name", "value": "scalar", "keys": "keyFields"}
+_PARAMETER_TYPES = {
+    "name": "name", "field": "name", "value": "scalar", "keys": "keyFields",
+    "type": "valueType", "goal": "name",
+}
+_BODY_INPUTS = {"map": ("item",), "fold": ("item", "acc")}
 
 
 def _ref(definition: str) -> dict[str, str]:
@@ -34,15 +54,35 @@ def _closed(properties: dict[str, Any], *, optional: tuple[str, ...] = ()) -> di
     }
 
 
-def graph_schema() -> dict[str, Any]:
-    """Return a fresh JSON Schema Draft 2020-12 document for the raw graph."""
+def _parameter(op: str, name: str) -> dict[str, Any]:
+    if name == "body":
+        # A body is another complete graph in this schema's dialect. Draft 2020-12
+        # applies the sibling constraint to its inputs as well as resolving the ref.
+        return {
+            "$ref": "#",
+            "description": (
+                f"The interpreter accepts at most {core.MAX_BODY_DEPTH} nested bodies "
+                "along each graph path."
+            ),
+            "properties": {
+                "inputs": _closed({key: _ref("valueType") for key in _BODY_INPUTS[op]}),
+            },
+        }
+    return _ref(_PARAMETER_TYPES[name])
+
+
+def graph_schema(version: int = 1) -> dict[str, Any]:
+    """Return a fresh JSON Schema Draft 2020-12 document for the selected graph version."""
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("Expected graph schema version 1 or 2.")
+    signatures = core._SIGNATURES if version == 1 else core._V2_SIGNATURES
     variants = []
-    for op, (ports, parameters) in _SIGNATURES.items():
+    for op, (ports, parameters) in signatures.items():
         properties = {
             "id": _ref("name"),
             "op": {"const": op},
             "args": _closed({port: _ref("name") for port in ports}),
-            "params": _closed({name: _ref(_PARAMETER_TYPES[name]) for name in parameters}),
+            "params": _closed({name: _parameter(op, name) for name in parameters}),
         }
         variant = _closed(properties, optional=() if parameters else ("params",))
         variant["description"] = _OPERATIONS[op]
@@ -50,14 +90,14 @@ def graph_schema() -> dict[str, Any]:
 
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "AI-native graph v1",
+        "title": f"AI-native graph v{version}",
         "description": (
             "Each args value is a node ID. Nodes may appear in any order. The interpreter checks "
             "ID uniqueness, references, acyclicity, record fields and operand types, and evaluates "
             "every node. Write integers as JSON numbers without a fractional part or exponent."
         ),
         **_closed({
-            "version": {"type": "integer", "const": 1},
+            "version": {"type": "integer", "const": version},
             "inputs": _ref("typeMap"),
             "nodes": {"type": "array", "minItems": 1, "items": _ref("node")},
             "output": {**_ref("name"), "description": "ID of the result node."},
@@ -66,7 +106,7 @@ def graph_schema() -> dict[str, Any]:
             "name": {"type": "string", "minLength": 1},
             "scalar": {
                 "type": ["integer", "boolean", "string"],
-                "description": f"The interpreter limits integer magnitudes to {MAX_INT_BITS} bits.",
+                "description": f"The interpreter limits integer magnitudes to {core.MAX_INT_BITS} bits.",
             },
             "keyFields": {
                 "type": "array", "minItems": 1, "uniqueItems": True, "items": _ref("name"),
@@ -78,11 +118,11 @@ def graph_schema() -> dict[str, Any]:
             },
             "valueType": {
                 "description": (
-                    f"The interpreter accepts at most {MAX_TYPE_DEPTH} nested list or record "
+                    f"The interpreter accepts at most {core.MAX_TYPE_DEPTH} nested list or record "
                     "constructors along each type path."
                 ),
                 "oneOf": [
-                    {"enum": list(_SCALARS.values())},
+                    {"enum": list(core._SCALARS.values())},
                     _closed({"list": _ref("valueType")}),
                     _closed({"record": _ref("typeMap")}),
                 ],

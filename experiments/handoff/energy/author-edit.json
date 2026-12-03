@@ -1,0 +1,43 @@
+{
+  "base_revision": 0,
+  "path": ["result"],
+  "nodes": [
+    {
+      "id": "readings",
+      "op": "input",
+      "args": {},
+      "params": {"name": "readings"}
+    },
+    {
+      "id": "zero",
+      "op": "const",
+      "args": {},
+      "params": {"value": 0}
+    },
+    {
+      "id": "result",
+      "op": "fold",
+      "args": {"items": "readings", "initial": "zero"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": "int", "acc": "int"},
+          "nodes": [
+            {"id": "item", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "acc", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {
+              "id": "next_energy",
+              "op": "hole",
+              "args": {},
+              "params": {
+                "type": "int",
+                "goal": "Energy of all readings through the current item. The accumulator holds the energy of the preceding readings. Only strictly negative readings contribute their squared magnitude."
+              }
+            }
+          ],
+          "output": "next_energy"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "inputs": {"coefficients": {"list": "int"}},
+  "output": "int",
+  "goal": "Evaluate a sequence of arbitrary signed integer coefficients in base 3. The leftmost coefficient has the highest place value. The empty sequence has value zero."
+}

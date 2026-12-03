@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "inputs": {"samples": {"list": {"record": {"measured": "int", "reference": "int"}}}},
+  "nodes": [
+    {"id":"samples","op":"input","args":{},"params":{"name":"samples"}},
+    {"id":"squares","op":"map","args":{"items":"samples"},"params":{
+      "body":{
+        "version":2,
+        "inputs":{"item":{"record":{"measured":"int","reference":"int"}}},
+        "nodes":[
+          {"id":"sample","op":"input","args":{},"params":{"name":"item"}},
+          {"id":"measured","op":"get","args":{"record":"sample"},"params":{"field":"measured"}},
+          {"id":"reference","op":"get","args":{"record":"sample"},"params":{"field":"reference"}},
+          {"id":"difference","op":"sub","args":{"left":"measured","right":"reference"}},
+          {"id":"square","op":"mul","args":{"left":"difference","right":"difference"}}
+        ],
+        "output":"square"
+      }
+    }},
+    {"id":"zero","op":"const","args":{},"params":{"value":0}},
+    {"id":"energy","op":"fold","args":{"items":"squares","initial":"zero"},"params":{
+      "body":{
+        "version":2,
+        "inputs":{"item":"int","acc":"int"},
+        "nodes":[
+          {"id":"item","op":"input","args":{},"params":{"name":"item"}},
+          {"id":"acc","op":"input","args":{},"params":{"name":"acc"}},
+          {"id":"sum","op":"add","args":{"left":"acc","right":"item"}}
+        ],
+        "output":"sum"
+      }
+    }}
+  ],
+  "output":"energy"
+}

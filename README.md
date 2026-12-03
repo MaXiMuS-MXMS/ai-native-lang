@@ -1,20 +1,39 @@
 # ai-native-lang
 
-Экспериментальный язык для ИИ-агентов. Цель проекта — дать одной модели продолжить работу другой, имея программу и описание задачи. В прототипе v0.1 программа хранится как типизированный граф в JSON. Агент обращается к узлу по постоянному ID, меняет один аргумент или параметр и проверяет результат по отдельному контракту.
+Исполняемый язык для ИИ-агентов. Один агент может начать программу с пустого типизированного узла, сохранить черновик, а другой — открыть его в новом процессе, закончить и запустить. Черновик переносит цель, сигнатуру, проверочные примеры и незавершённые части. Готовая программа работает без модели.
 
 ## Запуск
 
 Из корня репозитория выполните команды в Python 3.10 или новее. Используется стандартная библиотека.
 
 ```sh
-python -m ainative check examples/visits/program.json
-python -m ainative run examples/visits/program.json examples/visits/input.json
-python -m ainative inspect examples/visits/program.json visits
+python -m ainative protocol
+python -m ainative schema --version 2
+python -m ainative run examples/signal/program.json examples/signal/input.json
 ```
 
-В журнале примера один сорванный выезд записан дважды, затем тот же заказ повезли ещё раз. В журнале также есть успешный выезд по другому заказу. Результат исполнения — `{"ok": true, "value": 2}`.
+Первые две команды дают модели протокол действий и грамматику графа в JSON. Третья выполняет программу для пар измерений 6 и 4, 2 и 5. Программа суммирует квадраты разностей и возвращает 13. Команда `python -m pip install .` устанавливает также консольную команду `ainative`.
 
-Для генератора программ команда `python -m ainative schema` выдаёт грамматику в формате JSON Schema. Связи между узлами и совместимость типов проверяет `check`.
+## Передача программы между моделями
+
+В этих командах `start` создаёт пустой черновик, первый агент задаёт свёртку списка, а Gemini дописывает её тело. Для промежуточных файлов выберите свободные имена.
+
+```sh
+python -m ainative start experiments/handoff/energy/signature.json experiments/handoff/energy/contract.json > draft0.json
+python -m ainative fill draft0.json experiments/handoff/energy/author-edit.json > draft1.json
+python -m ainative context draft1.json result next_energy
+python -m ainative fill draft1.json experiments/handoff/energy/gemini-retry.json > draft2.json
+python -m ainative finish draft2.json > energy.json
+python -m ainative verify energy.json experiments/handoff/energy/contract.json
+```
+
+В `context` агент видит цель, требуемый тип и доступные значения. Для другой декомпозиции `reopen` снова открывает выбранный узел. Команда `trace` показывает фактические значения внутри вычисления. [Спецификация v0.2](docs/v2.md) · [Результаты передачи программ](experiments/handoff/README.md)
+
+Ещё один агент получил задачу на естественном языке и сам выбрал алгоритм. Его [программа по результатам забегов](examples/best-times/program.json) возвращает лучшее положительное время финиша для каждого спортсмена и ноль, если подходящих забегов нет. На входе из примера результат равен `[14, 0, 0, 9]`.
+
+```sh
+python -m ainative run examples/best-times/program.json examples/best-times/input.json
+```
 
 ## Исправление программы
 
@@ -35,10 +54,11 @@ python -m ainative verify fixed.json examples/visits/contract.json
 ```sh
 python -m unittest discover -s tests -v
 python experiments/visits/replay.py
+python experiments/handoff/replay.py
 ```
 
 В пилоте один агент написал эквивалентные программы для графа и Python. В обе внесли один и тот же дефект, затем два других агента независимо получили по одной попытке его исправить. Условия, ответы и границы выводов описаны в [протоколе эксперимента](experiments/visits/README.md).
 
 Версия v0.1 выполняет конечные графы чистых операций с числами, логическими значениями, строками, списками и записями. Форматы программы, контракта, правки и диагностики описаны в [спецификации языка](docs/language.md).
 
-В [заметках к v0.2](docs/design-notes.md) зафиксированы сценарии для версий правил, нормализации графа, внешних действий и следующего эксперимента.
+В [заметках по проектированию](docs/design-notes.md) зафиксированы исходные сценарии для версий правил, нормализации графа и внешних действий.

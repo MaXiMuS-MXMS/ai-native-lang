@@ -1,0 +1,25 @@
+[
+  {
+    "base_revision": 1,
+    "path": ["result", "next_value"],
+    "nodes": [
+      {"id": "shifted_prefix", "op": "hole", "args": {}, "params": {"type": "int", "goal": "Preceding prefix multiplied by three to move it one base-3 place to the left."}},
+      {"id": "next_value", "op": "add", "args": {"left": "shifted_prefix", "right": "item"}}
+    ]
+  },
+  {
+    "base_revision": 2,
+    "path": ["result", "shifted_prefix"],
+    "nodes": [
+      {"id": "radix", "op": "hole", "args": {}, "params": {"type": "int", "goal": "Base of this representation, three."}},
+      {"id": "shifted_prefix", "op": "mul", "args": {"left": "acc", "right": "radix"}}
+    ]
+  },
+  {
+    "base_revision": 3,
+    "path": ["result", "radix"],
+    "nodes": [
+      {"id": "radix", "op": "const", "args": {}, "params": {"value": 3}}
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "inputs": {"coefficients": {"list": "int"}},
+  "nodes": [
+    {"id": "coefficients", "op": "input", "args": {}, "params": {"name": "coefficients"}},
+    {"id": "zero", "op": "const", "args": {}, "params": {"value": 0}},
+    {
+      "id": "result",
+      "op": "fold",
+      "args": {"items": "coefficients", "initial": "zero"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": "int", "acc": "int"},
+          "nodes": [
+            {"id": "item", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "acc", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {"id": "base", "op": "const", "args": {}, "params": {"value": 3}},
+            {"id": "shifted", "op": "mul", "args": {"left": "acc", "right": "base"}},
+            {"id": "next_value", "op": "add", "args": {"left": "shifted", "right": "item"}}
+          ],
+          "output": "next_value"
+        }
+      }
+    }
+  ],
+  "output": "result"
+}

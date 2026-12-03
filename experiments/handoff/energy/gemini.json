@@ -1,0 +1,13 @@
+[
+  {
+    "base_revision": 1,
+    "path": ["result", "next_energy"],
+    "nodes": [
+      {"id":"zero","op":"const","args":{},"params":{"value":0}},
+      {"id":"is_negative","op":"lt","args":{"left":"item","right":"zero"}},
+      {"id":"squared","op":"mul","args":{"left":"item","right":"item"}},
+      {"id":"sum_with_sq","op":"add","args":{"left":"acc","right":"squared"}},
+      {"id":"next_energy","op":"choose","args":{"condition":"is_negative","then":"sum_with_sq","else":"acc"}}
+    ]
+  }
+]

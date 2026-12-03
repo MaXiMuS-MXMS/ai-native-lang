@@ -1,0 +1,5 @@
+{
+  "inputs": {"readings": {"list": "int"}},
+  "output": "int",
+  "goal": "Sum the squares of the strictly negative readings. Zero and positive readings contribute zero."
+}

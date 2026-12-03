@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "signed_coefficients",
+      "inputs": {"coefficients": [2, -1, 4]},
+      "expected": 19
+    },
+    {
+      "id": "negative_leading_coefficient",
+      "inputs": {"coefficients": [-2, 0, 1]},
+      "expected": -17
+    }
+  ]
+}

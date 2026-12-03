@@ -1,0 +1,196 @@
+{
+  "version": 2,
+  "inputs": {
+    "athletes": {
+      "list": {
+        "list": {
+          "record": {
+            "time": "int",
+            "finished": "bool"
+          }
+        }
+      }
+    }
+  },
+  "output": "result",
+  "nodes": [
+    {
+      "id": "athletes",
+      "op": "input",
+      "args": {},
+      "params": {
+        "name": "athletes"
+      }
+    },
+    {
+      "id": "result",
+      "op": "map",
+      "args": {
+        "items": "athletes"
+      },
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {
+            "item": {
+              "list": {
+                "record": {
+                  "time": "int",
+                  "finished": "bool"
+                }
+              }
+            }
+          },
+          "nodes": [
+            {
+              "id": "runs",
+              "op": "input",
+              "args": {},
+              "params": {
+                "name": "item"
+              }
+            },
+            {
+              "id": "zero",
+              "op": "const",
+              "args": {},
+              "params": {
+                "value": 0
+              }
+            },
+            {
+              "id": "best_time",
+              "op": "fold",
+              "args": {
+                "items": "runs",
+                "initial": "zero"
+              },
+              "params": {
+                "body": {
+                  "version": 2,
+                  "inputs": {
+                    "item": {
+                      "record": {
+                        "time": "int",
+                        "finished": "bool"
+                      }
+                    },
+                    "acc": "int"
+                  },
+                  "nodes": [
+                    {
+                      "id": "run",
+                      "op": "input",
+                      "args": {},
+                      "params": {
+                        "name": "item"
+                      }
+                    },
+                    {
+                      "id": "best",
+                      "op": "input",
+                      "args": {},
+                      "params": {
+                        "name": "acc"
+                      }
+                    },
+                    {
+                      "id": "zero",
+                      "op": "const",
+                      "args": {},
+                      "params": {
+                        "value": 0
+                      }
+                    },
+                    {
+                      "id": "time",
+                      "op": "get",
+                      "args": {
+                        "record": "run"
+                      },
+                      "params": {
+                        "field": "time"
+                      }
+                    },
+                    {
+                      "id": "finished",
+                      "op": "get",
+                      "args": {
+                        "record": "run"
+                      },
+                      "params": {
+                        "field": "finished"
+                      }
+                    },
+                    {
+                      "id": "positive",
+                      "op": "lt",
+                      "args": {
+                        "left": "zero",
+                        "right": "time"
+                      }
+                    },
+                    {
+                      "id": "no_best_yet",
+                      "op": "eq",
+                      "args": {
+                        "left": "best",
+                        "right": "zero"
+                      }
+                    },
+                    {
+                      "id": "faster",
+                      "op": "lt",
+                      "args": {
+                        "left": "time",
+                        "right": "best"
+                      }
+                    },
+                    {
+                      "id": "minimum",
+                      "op": "choose",
+                      "args": {
+                        "condition": "faster",
+                        "then": "time",
+                        "else": "best"
+                      }
+                    },
+                    {
+                      "id": "first_or_minimum",
+                      "op": "choose",
+                      "args": {
+                        "condition": "no_best_yet",
+                        "then": "time",
+                        "else": "minimum"
+                      }
+                    },
+                    {
+                      "id": "positive_best",
+                      "op": "choose",
+                      "args": {
+                        "condition": "positive",
+                        "then": "first_or_minimum",
+                        "else": "best"
+                      }
+                    },
+                    {
+                      "id": "next_best",
+                      "op": "choose",
+                      "args": {
+                        "condition": "finished",
+                        "then": "positive_best",
+                        "else": "best"
+                      }
+                    }
+                  ],
+                  "output": "next_best"
+                }
+              }
+            }
+          ],
+          "output": "best_time"
+        }
+      }
+    }
+  ]
+}
