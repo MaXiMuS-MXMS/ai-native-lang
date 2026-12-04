@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "inputs": {"opening": "int", "rows": {"list": {"record": {"received": "int", "shipped": "int", "damaged": "int"}}}},
+  "nodes": [
+    {"id": "opening", "op": "input", "args": {}, "params": {"name": "opening"}},
+    {"id": "rows", "op": "input", "args": {}, "params": {"name": "rows"}},
+    {
+      "id": "closing",
+      "op": "fold",
+      "args": {"items": "rows", "initial": "opening"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": {"record": {"received": "int", "shipped": "int", "damaged": "int"}}, "acc": "int"},
+          "nodes": [
+            {"id": "row", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "balance", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {"id": "received", "op": "get", "args": {"record": "row"}, "params": {"field": "received"}},
+            {"id": "shipped", "op": "get", "args": {"record": "row"}, "params": {"field": "shipped"}},
+            {"id": "damaged", "op": "get", "args": {"record": "row"}, "params": {"field": "damaged"}},
+            {"id": "net_deliveries", "op": "sub", "args": {"left": "received", "right": "shipped"}},
+            {"id": "change", "op": "sub", "args": {"left": "net_deliveries", "right": "damaged"}},
+            {"id": "next_balance", "op": "add", "args": {"left": "received", "right": "change"}}
+          ],
+          "output": "next_balance"
+        }
+      }
+    }
+  ],
+  "output": "closing"
+}

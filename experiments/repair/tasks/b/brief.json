@@ -1,0 +1,5 @@
+{
+  "requirement": "Given integer inputs, return fallback when booked plus buffer exceeds capacity. Otherwise return the number of slots left after subtracting both booked and buffer from capacity. An exact fit leaves zero slots.",
+  "input": {"booked": 6, "capacity": 10, "buffer": 4, "fallback": -9},
+  "expected": 0
+}

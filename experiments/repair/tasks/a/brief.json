@@ -1,0 +1,5 @@
+{
+  "requirement": "Given four integers, add the base charge to units times fee. Return the greater of that total and floor.",
+  "input": {"base": 14, "units": 3, "fee": 4, "floor": 20},
+  "expected": 26
+}

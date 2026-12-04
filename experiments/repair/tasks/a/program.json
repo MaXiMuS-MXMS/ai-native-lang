@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "inputs": {"base": "int", "units": "int", "fee": "int", "floor": "int"},
+  "nodes": [
+    {"id": "base", "op": "input", "args": {}, "params": {"name": "base"}},
+    {"id": "units", "op": "input", "args": {}, "params": {"name": "units"}},
+    {"id": "fee", "op": "input", "args": {}, "params": {"name": "fee"}},
+    {"id": "floor", "op": "input", "args": {}, "params": {"name": "floor"}},
+    {"id": "usage_charge", "op": "mul", "args": {"left": "units", "right": "fee"}},
+    {"id": "quoted_total", "op": "add", "args": {"left": "base", "right": "usage_charge"}},
+    {"id": "below_floor", "op": "lt", "args": {"left": "usage_charge", "right": "floor"}},
+    {"id": "charge", "op": "choose", "args": {"condition": "below_floor", "then": "floor", "else": "quoted_total"}}
+  ],
+  "output": "charge"
+}

@@ -1,0 +1,5 @@
+{
+  "requirement": "Start with the opening inventory. For each row add received, subtract shipped, and subtract damaged. Return the final integer balance, which can be negative. With no rows return opening.",
+  "input": {"opening": 11, "rows": [{"received": 6, "shipped": 3, "damaged": 1}, {"received": 4, "shipped": 1, "damaged": 2}]},
+  "expected": 14
+}

@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "inputs": {"groups": {"list": {"list": "int"}}, "offset": "int"},
+  "nodes": [
+    {"id": "groups", "op": "input", "args": {}, "params": {"name": "groups"}},
+    {"id": "offset", "op": "input", "args": {}, "params": {"name": "offset"}},
+    {
+      "id": "total",
+      "op": "fold",
+      "args": {"items": "groups", "initial": "offset"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": {"list": "int"}, "acc": "int"},
+          "nodes": [
+            {"id": "group", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "total_so_far", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {"id": "zero", "op": "const", "args": {}, "params": {"value": 0}},
+            {
+              "id": "group_sum",
+              "op": "fold",
+              "args": {"items": "group", "initial": "zero"},
+              "params": {
+                "body": {
+                  "version": 2,
+                  "inputs": {"item": "int", "acc": "int"},
+                  "nodes": [
+                    {"id": "value", "op": "input", "args": {}, "params": {"name": "item"}},
+                    {"id": "subtotal", "op": "input", "args": {}, "params": {"name": "acc"}},
+                    {"id": "zero", "op": "const", "args": {}, "params": {"value": 0}},
+                    {"id": "positive", "op": "lt", "args": {"left": "zero", "right": "value"}},
+                    {"id": "with_value", "op": "add", "args": {"left": "subtotal", "right": "value"}},
+                    {"id": "next_subtotal", "op": "choose", "args": {"condition": "positive", "then": "with_value", "else": "zero"}}
+                  ],
+                  "output": "next_subtotal"
+                }
+              }
+            },
+            {"id": "next_total", "op": "add", "args": {"left": "total_so_far", "right": "group_sum"}}
+          ],
+          "output": "next_total"
+        }
+      }
+    }
+  ],
+  "output": "total"
+}

@@ -1,0 +1,5 @@
+{
+  "requirement": "Return one integer per input row, in the same order. For each row subtract fee from amount, then add credit. Preserve repeated rows. An empty input produces an empty list.",
+  "input": {"rows": [{"amount": 12, "fee": 5, "credit": 2}, {"amount": 7, "fee": 3, "credit": 4}]},
+  "expected": [9, 8]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "inputs": {"booked": "int", "capacity": "int", "buffer": "int", "fallback": "int"},
+  "nodes": [
+    {"id": "booked", "op": "input", "args": {}, "params": {"name": "booked"}},
+    {"id": "capacity", "op": "input", "args": {}, "params": {"name": "capacity"}},
+    {"id": "buffer", "op": "input", "args": {}, "params": {"name": "buffer"}},
+    {"id": "fallback", "op": "input", "args": {}, "params": {"name": "fallback"}},
+    {"id": "free_slots", "op": "sub", "args": {"left": "capacity", "right": "booked"}},
+    {"id": "remaining", "op": "sub", "args": {"left": "free_slots", "right": "booked"}},
+    {"id": "over_capacity", "op": "lt", "args": {"left": "free_slots", "right": "buffer"}},
+    {"id": "slots", "op": "choose", "args": {"condition": "over_capacity", "then": "fallback", "else": "remaining"}}
+  ],
+  "output": "slots"
+}

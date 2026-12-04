@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "inputs": {"readings": {"list": {"record": {"value": "int", "low": "int", "high": "int"}}}},
+  "nodes": [
+    {"id": "readings", "op": "input", "args": {}, "params": {"name": "readings"}},
+    {"id": "zero", "op": "const", "args": {}, "params": {"value": 0}},
+    {
+      "id": "count",
+      "op": "fold",
+      "args": {"items": "readings", "initial": "zero"},
+      "params": {
+        "body": {
+          "version": 2,
+          "inputs": {"item": {"record": {"value": "int", "low": "int", "high": "int"}}, "acc": "int"},
+          "nodes": [
+            {"id": "reading", "op": "input", "args": {}, "params": {"name": "item"}},
+            {"id": "count_so_far", "op": "input", "args": {}, "params": {"name": "acc"}},
+            {"id": "value", "op": "get", "args": {"record": "reading"}, "params": {"field": "value"}},
+            {"id": "low", "op": "get", "args": {"record": "reading"}, "params": {"field": "low"}},
+            {"id": "high", "op": "get", "args": {"record": "reading"}, "params": {"field": "high"}},
+            {"id": "below", "op": "lt", "args": {"left": "value", "right": "low"}},
+            {"id": "above", "op": "lt", "args": {"left": "high", "right": "low"}},
+            {"id": "outside", "op": "choose", "args": {"condition": "below", "then": "below", "else": "above"}},
+            {"id": "one", "op": "const", "args": {}, "params": {"value": 1}},
+            {"id": "zero", "op": "const", "args": {}, "params": {"value": 0}},
+            {"id": "increment", "op": "choose", "args": {"condition": "outside", "then": "one", "else": "zero"}},
+            {"id": "next_count", "op": "add", "args": {"left": "count_so_far", "right": "increment"}}
+          ],
+          "output": "next_count"
+        }
+      }
+    }
+  ],
+  "output": "count"
+}

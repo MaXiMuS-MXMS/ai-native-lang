@@ -1,0 +1,5 @@
+{
+  "requirement": "Return offset plus the sum of all strictly positive integers in all groups. Count every occurrence. Empty groups contribute zero, and an empty list of groups returns offset.",
+  "input": {"groups": [[4, 0, -1, 2], [], [-3, 5]], "offset": 6},
+  "expected": 17
+}

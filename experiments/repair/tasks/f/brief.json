@@ -1,0 +1,5 @@
+{
+  "requirement": "Each reading contains integer fields value, low, and high with low at most high. Count a row once when its value is strictly below its own low or strictly above its own high. Values equal to a bound are in range. An empty list returns zero.",
+  "input": {"readings": [{"value": 1, "low": 2, "high": 8}, {"value": 5, "low": 3, "high": 5}, {"value": 9, "low": -2, "high": 4}]},
+  "expected": 2
+}
