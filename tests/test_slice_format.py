@@ -136,6 +136,7 @@ class SliceFormatTests(unittest.TestCase):
             (("nodes", 0, "args"), {"left": "difference"}, "/nodes/0/args"),
             (("nodes", 0, "args", "left"), "missing", "/nodes/0/args/left"),
             (("nodes", 1, "id"), "square", "/nodes/1/id"),
+            (("nodes", 2, "params"), {"field": float("inf")}, "/nodes/2/params"),
             (("frontier", 0, "id"), "difference", "/frontier/0/id"),
             (("frontier", 0, "type"), None, "/frontier/0/type"),
             (("frontier", 0), {"id": "reference", "reason": "limit"}, "/frontier/0"),
@@ -151,6 +152,18 @@ class SliceFormatTests(unittest.TestCase):
                 with self.assertRaises(LangError) as caught:
                     expand_slice(compact)
                 self.assertEqual(caught.exception.details["path"], expected_path)
+
+        base["nodes"].append({"id": "extra", "type": "int", "op": "const", "args": {}, "params": {"value": 0}})
+        with self.assertRaises(LangError) as caught:
+            expand_slice(base)
+        self.assertEqual(caught.exception.details["path"], "/nodes/3/id")
+
+    def test_rejects_body_path_outside_its_lexical_scope(self):
+        compact = compact_slice(dependency_slice(Program(graph("best-times")), ["result", "best_time"]))
+        compact["nodes"][0]["body"]["output_path"] = ["best_time", "next_best"]
+        with self.assertRaises(LangError) as caught:
+            expand_slice(compact)
+        self.assertEqual(caught.exception.details["path"], "/nodes/0/body/output_path")
 
 
 if __name__ == "__main__":

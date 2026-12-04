@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from .core import LangError, _V2_SIGNATURES, _at, _check_spec, _fields, _name
+from .editing import _require_json
 
 
 FORMAT = "named-slice-v1"
@@ -58,7 +59,7 @@ def _check_body(body, scope, node, path):
 
 
 def expand_slice(compact: dict) -> dict:
-    """Restore typed ports and empty params. Invalid encodings raise a LangError."""
+    """Restore typed ports and empty params. Format and reference errors raise LangError."""
     _fields(compact, ("format", "scope", "nodes", "frontier"), "")
     if compact["format"] != FORMAT:
         raise LangError("INVALID_SLICE", f"Expected slice format {FORMAT}.", path="/format")
@@ -86,9 +87,11 @@ def expand_slice(compact: dict) -> dict:
         frontier.append({"id": entry["id"], "reason": entry["reason"]})
 
     nodes = []
-    referenced = set()
+    reachable = {compact["nodes"][0]["id"]}
     for index, row in enumerate(compact["nodes"]):
         path = _at("/nodes", index)
+        if row["id"] not in reachable:
+            raise LangError("INVALID_SLICE", "Expected an upstream node of the target.", path=path + "/id")
         op = row["op"]
         if not isinstance(op, str) or op not in _V2_SIGNATURES:
             raise LangError("INVALID_SLICE", "Unknown operation in slice.", path=path + "/op")
@@ -96,6 +99,7 @@ def expand_slice(compact: dict) -> dict:
         _fields(row["args"], port_names, path + "/args")
         params = row.get("params", {})
         _fields(params, set(param_names) - {"body"}, path + "/params")
+        _require_json(params, "INVALID_SLICE", path + "/params")
         ports = {}
         for port in port_names:
             source = row["args"][port]
@@ -103,7 +107,7 @@ def expand_slice(compact: dict) -> dict:
             _name(source, source_path)
             if source not in types:
                 raise LangError("INVALID_SLICE", "Unknown source ID in slice.", path=source_path, reference=source)
-            referenced.add(source)
+            reachable.add(source)
             ports[port] = {"source": source, "type": deepcopy(types[source])}
         node = {"id": row["id"], "op": op, "type": deepcopy(row["type"]), "params": deepcopy(params), "ports": ports}
         if ("body" in row) != ("body" in param_names):
@@ -113,6 +117,6 @@ def expand_slice(compact: dict) -> dict:
             node["body"] = deepcopy(row["body"])
         nodes.append(node)
     for index, entry in enumerate(frontier):
-        if entry["id"] not in referenced:
+        if entry["id"] not in reachable:
             raise LangError("INVALID_SLICE", "Frontier ID has no incoming port.", path=f"/frontier/{index}/id")
     return {"scope": scope.copy(), "nodes": nodes, "frontier": frontier}
