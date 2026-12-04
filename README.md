@@ -51,10 +51,13 @@ python -m ainative verify fixed.json examples/visits/contract.json
 
 ## Проверки и эксперимент
 
+В [сравнении с Python](experiments/repair/README.md) четыре изолированные сессии модели искали ошибку в незнакомой программе. На обоих языках первые правки решили все шесть задач и прошли 773 скрытых входа. Для чтения вложенного узла и его соседей в готовом графе доступна команда `python -m ainative inspect examples/signal/program.json squares --local`.
+
 ```sh
 python -m unittest discover -s tests -v
 python experiments/visits/replay.py
 python experiments/handoff/replay.py
+python experiments/repair/replay.py
 ```
 
 В пилоте один агент написал эквивалентные программы для графа и Python. В обе внесли один и тот же дефект, затем два других агента независимо получили по одной попытке его исправить. Условия, ответы и границы выводов описаны в [протоколе эксперимента](experiments/visits/README.md).

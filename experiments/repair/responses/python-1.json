@@ -1,0 +1,1 @@
+{"b":{"before":"remaining = free_slots - booked","after":"remaining = free_slots - buffer"},"d":{"before":"balance = received + change","after":"balance = balance + change"},"f":{"before":"above = high < low","after":"above = high < value"}}

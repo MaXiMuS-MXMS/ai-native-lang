@@ -67,14 +67,20 @@ def arguments():
     for name, description, extra in [
         ("check", "Validate the graph and infer node types", []),
         ("run", "Evaluate a graph on one input object", ["input"]),
-        ("inspect", "Read one operation and its immediate neighbors", ["node"]),
+        ("inspect", "Read one operation and its immediate neighbors", ["path"]),
         ("verify", "Run the independent contract cases", ["contract"]),
         ("patch", "Emit the corrected graph after all contract cases pass", ["change", "contract"]),
     ]:
         command = commands.add_parser(name, help=description)
         command.add_argument("program")
+        if name == "inspect":
+            command.add_argument("--local", action="store_true",
+                                 help="Summarize nested bodies and show their output paths")
         for field in extra:
-            command.add_argument(field)
+            if field == "path":
+                command.add_argument("path", nargs="+", help="node IDs from outer scope to inspected node")
+            else:
+                command.add_argument(field)
     trace = commands.add_parser("trace", help="Observe a node during execution")
     trace.add_argument("program")
     trace.add_argument("input")
@@ -125,7 +131,8 @@ def dispatch(args):
         trace = program.trace(load_json(args.input), args.path, limit=args.limit)
         return trace, 0 if trace["ok"] else 2
     if args.command == "inspect":
-        return inspect_node(program, args.node), 0
+        target = args.path[0] if len(args.path) == 1 else args.path
+        return inspect_node(program, target, local=args.local), 0
     report = verify(program, load_json(args.contract))
     return report, 0 if report["ok"] else 1
 

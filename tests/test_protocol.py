@@ -68,6 +68,14 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(self.invoke("run", {"PROGRAM": program_file, "INPUT": "-"}, {"x": 40})["value"], 41)
             self.assertTrue(self.invoke("trace", {"PROGRAM": program_file, "INPUT": "-"}, {"x": 40}, ids=path)["ok"])
             self.assertTrue(self.invoke("verify", {"PROGRAM": program_file, "CONTRACT": "-"}, example["contract"])["ok"])
+            detail = self.invoke("inspect", {"PROGRAM": program_file}, ids=path)
+            self.assertEqual(detail["operation"]["params"]["value"], 1)
+            contract_file = Path(directory, "increment-two.json")
+            contract = {"version": 1, "cases": [{"id": "test", "inputs": {"x": 40}, "expected": 42}]}
+            contract_file.write_text(json.dumps(contract), encoding="utf-8")
+            change = {"path": path, "section": "params", "field": "value", "before": 1, "after": 2}
+            edited = self.invoke("patch", {"PROGRAM": program_file, "CONTRACT": contract_file, "CHANGE": "-"}, change)
+            self.assertEqual(self.invoke("verify", {"PROGRAM": "-", "CONTRACT": contract_file}, edited)["passed"], 1)
 
     def test_edit_schema_resources_follow_the_raw_graph_across_body_scopes(self):
         try:
@@ -91,6 +99,11 @@ class ProtocolTests(unittest.TestCase):
         fill_validator.validate(example["fill"])
         self.assertFalse(fill_validator.is_valid(example["signature"]))
         validator.validate({"base_revision": 2, "path": ["amount"], "goal": "Supply one."})
+        change = {"section": "args", "field": "left", "before": "old", "after": "new"}
+        validator.validate(dict(change, node="total"))
+        validator.validate(dict(change, path=["rows", "total"]))
+        self.assertFalse(validator.is_valid(dict(change, path=[])))
+        self.assertFalse(validator.is_valid(dict(change, path=["total"], node="total")))
         self.assertFalse(validator.is_valid([]))
         self.assertFalse(validator.is_valid(dict(example["fill"][0], base_revision=-1)))
 

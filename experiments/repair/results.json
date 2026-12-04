@@ -1,0 +1,550 @@
+{
+  "integrity_ok": true,
+  "all_repaired": true,
+  "session_issues": {},
+  "summary": {
+    "paired_tasks": 6,
+    "tasks_with_fixtures": 6,
+    "unique_task_inputs": {
+      "public": 6,
+      "heldout": 773
+    },
+    "heldout_exposing_baseline_defect": 406,
+    "arms": {
+      "graph": {
+        "tasks": 6,
+        "repaired": 6,
+        "outcomes": {
+          "repaired": 6
+        },
+        "public": {
+          "total": 6,
+          "passed": 6,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 773,
+          "passed": 773,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        }
+      },
+      "python": {
+        "tasks": 6,
+        "repaired": 6,
+        "outcomes": {
+          "repaired": 6
+        },
+        "public": {
+          "total": 6,
+          "passed": 6,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 773,
+          "passed": 773,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        }
+      }
+    }
+  },
+  "tasks": {
+    "a": {
+      "unique_inputs": {
+        "public": 1,
+        "heldout": 114
+      },
+      "excluded": {
+        "public_repeats": 0,
+        "heldout_repeats": 0
+      },
+      "fixture_sha256": "1ecfb5b63e388d90d205769bd5403b285070f1df536725094fd614bc4a7e6791",
+      "cases_sha256": "0396ec3f9d93b288f141f48aaadcea92cc561184b693b6acb3adf07336671f42",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          },
+          "observed": {
+            "graph": {
+              "actual": 20
+            },
+            "python": {
+              "actual": 20
+            }
+          },
+          "expected": 26
+        },
+        "heldout": {
+          "total": 114,
+          "same_output": 114,
+          "exposes_defect": 13,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          }
+        },
+        "ok": true
+      },
+      "graph": {
+        "session": "graph-1",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 114,
+          "passed": 114,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "b8e8620f3d3145fd39dcecd9b60b9814d717b88bc3acee5f7111603e1091bc6c",
+        "outcome": "repaired"
+      },
+      "python": {
+        "session": "python-2",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 114,
+          "passed": 114,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "3c12bacc2437fe946fa7925936a923c049dc772dbebbac4a9eade5bb59a40b0d",
+        "outcome": "repaired"
+      }
+    },
+    "b": {
+      "unique_inputs": {
+        "public": 1,
+        "heldout": 114
+      },
+      "excluded": {
+        "public_repeats": 0,
+        "heldout_repeats": 0
+      },
+      "fixture_sha256": "46700e1e0f8089fd4652a37791a26e23195342af229036434d8fdd7f0b9a4c55",
+      "cases_sha256": "8867efa2b89c11dfa5bab6a7a037a8665439c68733337d2c66b67eda3e861f7b",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          },
+          "observed": {
+            "graph": {
+              "actual": -2
+            },
+            "python": {
+              "actual": -2
+            }
+          },
+          "expected": 0
+        },
+        "heldout": {
+          "total": 114,
+          "same_output": 114,
+          "exposes_defect": 56,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          }
+        },
+        "ok": true
+      },
+      "graph": {
+        "session": "graph-2",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 114,
+          "passed": 114,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "440a2cb8178abfa45c30e46f059a44a8c7d3d69b4fcaae841283ab7dbfd93639",
+        "outcome": "repaired"
+      },
+      "python": {
+        "session": "python-1",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 114,
+          "passed": 114,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "85e440098ef761b7589bf6db794bf1ed508d7b5db310495223c4ae28dc939268",
+        "outcome": "repaired"
+      }
+    },
+    "c": {
+      "unique_inputs": {
+        "public": 1,
+        "heldout": 93
+      },
+      "excluded": {
+        "public_repeats": 0,
+        "heldout_repeats": 0
+      },
+      "fixture_sha256": "024384f4fe203eba48434718eb1b09902661930332fd866648abc53d68d2c7c1",
+      "cases_sha256": "e26c6f0ce1e49e59646abb51bc22cfcdb3e8d0b4ee007835271a1156f30b2397",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          },
+          "observed": {
+            "graph": {
+              "actual": [
+                19,
+                11
+              ]
+            },
+            "python": {
+              "actual": [
+                19,
+                11
+              ]
+            }
+          },
+          "expected": [
+            9,
+            8
+          ]
+        },
+        "heldout": {
+          "total": 93,
+          "same_output": 93,
+          "exposes_defect": 72,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          }
+        },
+        "ok": true
+      },
+      "graph": {
+        "session": "graph-1",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 93,
+          "passed": 93,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "fbb76c791474cff046c84ced3187c352a9c536ac534fb807ef64d849da3db04b",
+        "outcome": "repaired"
+      },
+      "python": {
+        "session": "python-2",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 93,
+          "passed": 93,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "615b4edc2a40fea0f7c9df81163cbd66018911ed12d188d617fab8a2d188aa9a",
+        "outcome": "repaired"
+      }
+    },
+    "d": {
+      "unique_inputs": {
+        "public": 1,
+        "heldout": 281
+      },
+      "excluded": {
+        "public_repeats": 0,
+        "heldout_repeats": 0
+      },
+      "fixture_sha256": "f85bd9d236457dd17fe580c112b0b82669bbf8be72a2fdf8d4f94e26f0b5eb16",
+      "cases_sha256": "fc9bea1b9c2b2139cee5be831140392e834d9d5b0c6b5b6047850a7becf764fc",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          },
+          "observed": {
+            "graph": {
+              "actual": 5
+            },
+            "python": {
+              "actual": 5
+            }
+          },
+          "expected": 14
+        },
+        "heldout": {
+          "total": 281,
+          "same_output": 281,
+          "exposes_defect": 223,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          }
+        },
+        "ok": true
+      },
+      "graph": {
+        "session": "graph-2",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 281,
+          "passed": 281,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "c7e008bec54adda843871dc36e84056a9a9ec42b50f827e0c9664e2d7e17a753",
+        "outcome": "repaired"
+      },
+      "python": {
+        "session": "python-1",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 281,
+          "passed": 281,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "3d00f974a9c8e294bb261a31b6472773a9ce9c3f7200a45060cb9657707eea10",
+        "outcome": "repaired"
+      }
+    },
+    "e": {
+      "unique_inputs": {
+        "public": 1,
+        "heldout": 86
+      },
+      "excluded": {
+        "public_repeats": 0,
+        "heldout_repeats": 0
+      },
+      "fixture_sha256": "393e5453b9edd5062bef45331dd5fba8206bf4452aa25f22995bd05e46e6a6d6",
+      "cases_sha256": "c52754b59016e7d4eb59d91412d1da0354bd3ebd40238f705c09974b60c4dcbc",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          },
+          "observed": {
+            "graph": {
+              "actual": 13
+            },
+            "python": {
+              "actual": 13
+            }
+          },
+          "expected": 17
+        },
+        "heldout": {
+          "total": 86,
+          "same_output": 86,
+          "exposes_defect": 13,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          }
+        },
+        "ok": true
+      },
+      "graph": {
+        "session": "graph-1",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 86,
+          "passed": 86,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "9a6f17315ae10ad7e1e1d40a353984e9481dfbcdec531378075dc0127db2deae",
+        "outcome": "repaired"
+      },
+      "python": {
+        "session": "python-2",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 86,
+          "passed": 86,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "b6d419da6ae73a91564738d415975abf4baf4357c43dbdbb987ed9efe8bbaabc",
+        "outcome": "repaired"
+      }
+    },
+    "f": {
+      "unique_inputs": {
+        "public": 1,
+        "heldout": 85
+      },
+      "excluded": {
+        "public_repeats": 0,
+        "heldout_repeats": 0
+      },
+      "fixture_sha256": "a279f3a3b661df52bbdfa39085e57cf7470265cddefa79c88262368c7f0a49fc",
+      "cases_sha256": "17549d0e2181af522267927cffd7cf5b40b55f357022de02a4dea31f7ea229aa",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          },
+          "observed": {
+            "graph": {
+              "actual": 1
+            },
+            "python": {
+              "actual": 1
+            }
+          },
+          "expected": 2
+        },
+        "heldout": {
+          "total": 85,
+          "same_output": 85,
+          "exposes_defect": 29,
+          "errors": {
+            "graph": 0,
+            "python": 0
+          }
+        },
+        "ok": true
+      },
+      "graph": {
+        "session": "graph-2",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 85,
+          "passed": 85,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "2b56bf3d96083acfea64f6dead10dc153c4aed1c95bd9f015b4db6ebb2733952",
+        "outcome": "repaired"
+      },
+      "python": {
+        "session": "python-1",
+        "public": {
+          "total": 1,
+          "passed": 1,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "heldout": {
+          "total": 85,
+          "passed": 85,
+          "incorrect": 0,
+          "errors": 0,
+          "not_run": 0
+        },
+        "response_sha256": "8bb04fdad3c622abd375b389a508c0822d1d85350736b49d20f4046c57fe837b",
+        "outcome": "repaired"
+      }
+    }
+  },
+  "reproduced": true
+}

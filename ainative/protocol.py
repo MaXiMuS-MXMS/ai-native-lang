@@ -15,10 +15,14 @@ def _graph_type(definition: str) -> dict[str, str]:
 
 def _formats() -> dict[str, Any]:
     """The graph URI resolves to the local schema command in the protocol's resource map."""
+    field_edit = {
+        "section": {"enum": ["args", "params"]}, "field": _graph_type("name"),
+        "before": {}, "after": {},
+    }
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "urn:ainative:authoring:1",
-        "oneOf": [_ref(key) for key in ("signature", "contract", "fill", "reopen", "draft", "program")],
+        "oneOf": [_ref(key) for key in ("signature", "contract", "fill", "reopen", "change", "draft", "program")],
         "$defs": {
             "signature": _closed({
                 "inputs": _graph_type("typeMap"), "output": _graph_type("valueType"),
@@ -45,6 +49,10 @@ def _formats() -> dict[str, Any]:
             "reopen": _closed({
                 "base_revision": _ref("revision"), "path": _ref("path"), "goal": _graph_type("name"),
             }),
+            "change": {"oneOf": [
+                _closed({"path": _ref("path"), **field_edit}),
+                _closed({"node": _graph_type("name"), **field_edit}),
+            ]},
             "program": {"$ref": _GRAPH_URI},
             "draft": _closed({
                 "draft_version": {"type": "integer", "const": 1}, "revision": _ref("revision"),
@@ -76,6 +84,14 @@ def agent_protocol() -> dict[str, Any]:
             "finish": {"argv": ["finish", "DRAFT"], "returns": "Raw graph after all holes close and every case passes."},
             "check": {"argv": ["check", "PROGRAM"], "returns": "Object with ok, output ID and types for a hole-free graph."},
             "run": {"argv": ["run", "PROGRAM", "INPUT"], "returns": "Object with ok and the output in value."},
+            "inspect": {"argv": ["inspect", "PROGRAM", "ID..."],
+                        "options": {"--local": {"default": False, "type": "flag"}},
+                        "returns": "Operation, typed ports, dependencies and consumers of a finished node. "
+                                   "A multiple-ID CLI result also includes the supplied path. With "
+                                   "--local, map/fold bodies become a top-level body summary with inputs, output_type "
+                                   "and output_path. Pass those path elements to inspect to follow the body result."},
+            "patch": {"argv": ["patch", "PROGRAM", "CHANGE", "CONTRACT"],
+                      "returns": "The complete edited program after type checks and all contract cases pass."},
             "trace": {"argv": ["trace", "PROGRAM", "INPUT", "ID..."],
                       "options": {"--limit": {"default": 4, "minimum": 1, "maximum": MAX_TRACE_SAMPLES}},
                       "returns": "Execution result with samples of the selected node's inputs and outputs. "
@@ -101,6 +117,10 @@ def agent_protocol() -> dict[str, Any]:
                          "Start checks case values against the signature. The global goal persists in the draft signature.",
             "paths": "Use a nonempty array of literal IDs. Each preceding ID enters that map or fold node's body. "
                      "Use paths from status for open holes. In the CLI, pass one argument per ID.",
+            "field_edits": "For a finished program, inspect the target by scoped path. Supply that path in CHANGE, "
+                           "an existing args or params field, its observed value in before, and the proposed after. "
+                           "A single root node may also be addressed with node. The guard checks only the addressed "
+                           "field in the supplied graph. To publish concurrently, compare the storage revision separately.",
             "revisions": "base_revision must equal the supplied draft's revision. Each successful fill step or reopen "
                          "returns a new revision increased by one and preserves the signature and contract. "
                          "A fill array uses successive base revisions and returns the final draft. If a step fails, "

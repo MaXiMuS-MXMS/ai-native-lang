@@ -1,0 +1,14 @@
+{
+  "a": {
+    "before": "below_floor = usage_charge < floor",
+    "after": "below_floor = quoted_total < floor"
+  },
+  "c": {
+    "before": "return after_fee + amount",
+    "after": "return after_fee + credit"
+  },
+  "e": {
+    "before": "subtotal = with_value if positive else zero",
+    "after": "subtotal = with_value if positive else subtotal"
+  }
+}

@@ -28,9 +28,9 @@ def _require_json(value, code, path, **details):
 def _json_key(value):
     """Make an order-independent object key while preserving list order and scalar types."""
     if isinstance(value, dict):
-        return (type(value), frozenset((k, _json_key(v)) for k, v in value.items()))
+        return (dict, frozenset((k, _json_key(v)) for k, v in value.items()))
     if isinstance(value, list):
-        return (type(value), tuple(_json_key(item) for item in value))
+        return (list, tuple(_json_key(item) for item in value))
     # Python otherwise considers True equal to 1, even inside containers.
     return (type(value), value)
 
@@ -123,14 +123,67 @@ def _get_node(program, node_id):
     return program.nodes[node_id]
 
 
-def inspect_node(program: Program, node_id: str) -> dict:
-    """Describe one operation, its typed inputs, and its immediate neighbors."""
+def _node_scope(program, path, *, require_hole=False, invalid_code=None):
+    """Resolve literal node IDs through checked map and fold bodies."""
+    code = "UNKNOWN_HOLE" if require_hole else "UNKNOWN_NODE"
+    if not isinstance(path, list) or not path or any(not isinstance(k, str) or not k for k in path):
+        raise LangError(invalid_code or code, "Expected a nonempty array of node IDs.", path="/path")
+    scope = program
+    for node in path[:-1]:
+        if node not in scope.bodies:
+            raise LangError(code, "The path does not enter a body.", node_path=list(path),
+                            path="/path", node=node)
+        scope = scope.bodies[node]
+    if path[-1] not in scope.nodes:
+        raise LangError(code, "The path names an unknown node.", path="/path", node_path=list(path))
+    if require_hole and scope.nodes[path[-1]]["op"] != "hole":
+        raise LangError("UNKNOWN_HOLE", "The path does not name an open hole.", path="/path",
+                        hole_path=list(path))
+    return scope
+
+
+def _replace_nodes(program, path, nodes, *, prune=()):
+    """Splice into just the selected scope, preserving surrounding definitions and order."""
+    node, *tail = path
+    current = program.source["nodes"]
+    if tail:
+        owner = program.nodes[node]
+        body = _replace_nodes(program.bodies[node], tail, nodes, prune=prune)
+        nodes = [{**owner, "params": {**owner["params"], "body": body}}]
+    elif prune:
+        current = [raw for raw in current if raw["id"] not in prune]
+    index = next(i for i, raw in enumerate(current) if raw["id"] == node)
+    return {**program.source, "nodes": current[:index] + nodes + current[index + 1:]}
+
+
+def inspect_node(program: Program, node_id: str | list[str], *, local: bool = False) -> dict:
+    """Inspect a root ID or a literal ID path, with types and edges from its own scope.
+
+    With local=True, a map or fold omits the body graph from operation.params.
+    The separate body summary gives its input types, inferred output_type and
+    absolute output_path. Pass that path to inspect_node to enter the body.
+    """
+    metadata = {}
+    if isinstance(node_id, list):
+        program = _node_scope(program, node_id)
+        metadata["path"] = node_id.copy()
+        node_id = node_id[-1]
     operation = _get_node(program, node_id)
+    if local and node_id in program.bodies:
+        body = program.bodies[node_id]
+        metadata["body"] = {
+            "inputs": deepcopy(body.source["inputs"]),
+            "output_type": deepcopy(body.node_types[body.output]),
+            "output_path": [*metadata.get("path", [node_id]), body.output],
+        }
+        params = {name: value for name, value in operation["params"].items() if name != "body"}
+        operation = {**operation, "params": params}
     ports = {
         port: {"source": source, "type": deepcopy(program.node_types[source])}
         for port, source in operation["args"].items()
     }
     result = {
+        **metadata,
         "node": node_id,
         "operation": deepcopy(operation),
         "type": deepcopy(program.node_types[node_id]),
@@ -145,14 +198,15 @@ def inspect_node(program: Program, node_id: str) -> dict:
 
 
 def patch(source: dict, change: dict, contracts: dict) -> dict:
-    """Apply one compare-and-swap edit to a copy, then check the candidate."""
-    required = {"node", "section", "field", "before", "after"}
-    if not isinstance(change, dict) or set(change) != required:
+    """Replace one guarded field at a root ID or a scoped path and verify the whole graph."""
+    required = {"section", "field", "before", "after"}
+    if not isinstance(change, dict) or set(change) not in (required | {"node"}, required | {"path"}):
         raise LangError(
-            "INVALID_PATCH", "An edit requires node, section, field, before, and after.", path=""
+            "INVALID_PATCH", "Supply section, field, before, after, and exactly one selector (node or path).",
+            path="",
         )
     for key in ("node", "field"):
-        if not isinstance(change[key], str) or not change[key]:
+        if key in change and (not isinstance(change[key], str) or not change[key]):
             raise LangError("INVALID_PATCH", "Expected a nonempty name.", path=f"/{key}")
     section = change["section"]
     if section not in ("params", "args"):
@@ -160,12 +214,20 @@ def patch(source: dict, change: dict, contracts: dict) -> dict:
     for key in ("before", "after"):
         _require_json(change[key], "INVALID_PATCH", f"/{key}")
 
-    # Program owns its copy of source. Each entry in nodes points into that copy.
     base = Program(source)
-    node_id, field = change["node"], change["field"]
-    operation = _get_node(base, node_id)
+    scoped = "path" in change
+    if scoped:
+        path = change["path"]
+        scope = _node_scope(base, path, invalid_code="INVALID_PATCH")
+    else:
+        path = [change["node"]]
+        scope = base
+    node_id, field = path[-1], change["field"]
+    operation = _get_node(scope, node_id)
     fields = operation.get(section)
     target = {"node": node_id, "section": section, "field": field}
+    if scoped:
+        target["node_path"] = path.copy()
     if not isinstance(fields, dict) or field not in fields:
         raise LangError("INVALID_PATCH", "The target field does not exist.", **target)
     if _json_key(fields[field]) != _json_key(change["before"]):
@@ -173,10 +235,15 @@ def patch(source: dict, change: dict, contracts: dict) -> dict:
             "PATCH_CONFLICT", "The target differs from the expected prior value.",
             **target, expected=change["before"], actual=fields[field],
         )
-    operation[section] = {**fields, field: change["after"]}
-
-    candidate = Program(base.source)
-    report = verify(candidate, contracts)
-    if not report["ok"]:
-        raise LangError("CONTRACT_FAILED", "The edited program failed its contract.", report=report)
+    replacement = {**operation, section: {**fields, field: change["after"]}}
+    try:
+        candidate = Program(_replace_nodes(base, path, [replacement]))
+        report = verify(candidate, contracts)
+        if not report["ok"]:
+            raise LangError("CONTRACT_FAILED", "The edited program failed its contract.", report=report)
+    except LangError as error:
+        if scoped:
+            # A change can invalidate a different node, whose diagnostic keeps its own location.
+            error.details["edit_path"] = path.copy()
+        raise
     return candidate.source

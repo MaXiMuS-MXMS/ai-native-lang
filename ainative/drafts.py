@@ -3,7 +3,7 @@
 from copy import deepcopy
 
 from .core import LangError, Program, _check_spec, _check_value, _fields
-from .editing import _check_conflicts, _contract_cases, inspect_node, verify
+from .editing import _check_conflicts, _contract_cases, _node_scope, _replace_nodes, inspect_node, verify
 
 
 def _validate_contract(program, contract):
@@ -96,24 +96,6 @@ def status(draft: dict) -> dict:
     }
 
 
-def _node_scope(program, path, *, require_hole=False):
-    code = "UNKNOWN_HOLE" if require_hole else "UNKNOWN_NODE"
-    if not isinstance(path, list) or not path or any(not isinstance(k, str) or not k for k in path):
-        raise LangError(code, "Expected a nonempty array of node IDs.", path="/path")
-    scope = program
-    for node in path[:-1]:
-        if node not in scope.bodies:
-            raise LangError(code, "The path does not enter a body.", node_path=list(path),
-                            path="/path", node=node)
-        scope = scope.bodies[node]
-    if path[-1] not in scope.nodes:
-        raise LangError(code, "The path names an unknown node.", path="/path", node_path=list(path))
-    if require_hole and scope.nodes[path[-1]]["op"] != "hole":
-        raise LangError("UNKNOWN_HOLE", "The path does not name an open hole.", path="/path",
-                        hole_path=list(path))
-    return scope
-
-
 def _reachable(edges, roots):
     seen = set()
     pending = list(roots)
@@ -175,20 +157,6 @@ def _fragment_ids(scope, root, nodes):
     return ids
 
 
-def _replace(program, path, nodes, *, prune=()):
-    """Splice into just the selected scope, preserving surrounding definitions and order."""
-    node, *tail = path
-    current = program.source["nodes"]
-    if tail:
-        owner = program.nodes[node]
-        body = _replace(program.bodies[node], tail, nodes, prune=prune)
-        nodes = [{**owner, "params": {**owner["params"], "body": body}}]
-    elif prune:
-        current = [raw for raw in current if raw["id"] not in prune]
-    index = next(i for i, raw in enumerate(current) if raw["id"] == node)
-    return {**program.source, "nodes": current[:index] + nodes + current[index + 1:]}
-
-
 def _check_reachability(scope, root, ids, scope_path):
     unused = sorted(ids - _reachable(scope.deps, [root]))
     if unused:
@@ -222,7 +190,7 @@ def fill(draft: dict, edit: dict) -> dict:
     scope = _node_scope(before, path, require_hole=True)
     root = path[-1]
     ids = _fragment_ids(scope, root, edit["nodes"])
-    candidate = Program(_replace(before, path, edit["nodes"]), allow_holes=True)
+    candidate = Program(_replace_nodes(before, path, edit["nodes"]), allow_holes=True)
     updated = candidate
     for parent in path[:-1]:
         updated = updated.bodies[parent]
@@ -261,7 +229,7 @@ def reopen(draft: dict, request: dict) -> dict:
     prune = old_deps - _reachable(new_deps, keep_roots)
     hole = {"id": node, "op": "hole", "args": {},
             "params": {"type": scope.node_types[node], "goal": goal}}
-    candidate = Program(_replace(before, path, [hole], prune=prune), allow_holes=True)
+    candidate = Program(_replace_nodes(before, path, [hole], prune=prune), allow_holes=True)
     return _envelope(candidate, draft["signature"], draft["contract"], draft["revision"] + 1)
 
 

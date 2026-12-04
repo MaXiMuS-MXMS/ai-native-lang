@@ -1,0 +1,5 @@
+{
+  "b": {"path":["remaining"],"section":"args","field":"right","before":"booked","after":"buffer"},
+  "d": {"path":["closing","next_balance"],"section":"args","field":"left","before":"received","after":"balance"},
+  "f": {"path":["count","above"],"section":"args","field":"right","before":"low","after":"value"}
+}
