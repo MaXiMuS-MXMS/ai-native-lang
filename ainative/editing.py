@@ -1,9 +1,16 @@
-"""Contracts, node inspection, and guarded edits for the graph language."""
+"""Contracts, graph inspection, and guarded edits for the graph language."""
 
+from collections import deque
 from copy import deepcopy
 from math import isfinite
 
-from .core import LangError, Program
+from .core import LangError, Program, _V2_SIGNATURES
+
+
+DEFAULT_SLICE_DEPTH = 2
+MAX_SLICE_DEPTH = 16
+DEFAULT_SLICE_LIMIT = 12
+MAX_SLICE_LIMIT = 64
 
 
 def _is_json(value):
@@ -156,6 +163,23 @@ def _replace_nodes(program, path, nodes, *, prune=()):
     return {**program.source, "nodes": current[:index] + nodes + current[index + 1:]}
 
 
+def _body_summary(body, owner_path):
+    return {
+        "inputs": deepcopy(body.source["inputs"]),
+        "output_type": deepcopy(body.node_types[body.output]),
+        "output_path": [*owner_path, body.output],
+    }
+
+
+def _local_params(operation):
+    return {name: value for name, value in operation.get("params", {}).items() if name != "body"}
+
+
+def _typed_ports(scope, edges):
+    return {port: {"source": source, "type": deepcopy(scope.node_types[source])}
+            for port, source in edges}
+
+
 def inspect_node(program: Program, node_id: str | list[str], *, local: bool = False) -> dict:
     """Inspect a root ID or a literal ID path, with types and edges from its own scope.
 
@@ -170,18 +194,9 @@ def inspect_node(program: Program, node_id: str | list[str], *, local: bool = Fa
         node_id = node_id[-1]
     operation = _get_node(program, node_id)
     if local and node_id in program.bodies:
-        body = program.bodies[node_id]
-        metadata["body"] = {
-            "inputs": deepcopy(body.source["inputs"]),
-            "output_type": deepcopy(body.node_types[body.output]),
-            "output_path": [*metadata.get("path", [node_id]), body.output],
-        }
-        params = {name: value for name, value in operation["params"].items() if name != "body"}
-        operation = {**operation, "params": params}
-    ports = {
-        port: {"source": source, "type": deepcopy(program.node_types[source])}
-        for port, source in operation["args"].items()
-    }
+        metadata["body"] = _body_summary(program.bodies[node_id], metadata.get("path", [node_id]))
+        operation = {**operation, "params": _local_params(operation)}
+    ports = _typed_ports(program, operation["args"].items())
     result = {
         **metadata,
         "node": node_id,
@@ -195,6 +210,48 @@ def inspect_node(program: Program, node_id: str | list[str], *, local: bool = Fa
         fields = ports["rows"]["type"]["list"]["record"]
         result["key_fields"] = sorted(name for name, spec in fields.items() if isinstance(spec, str))
     return result
+
+
+def dependency_slice(program: Program, path: str | list[str], *,
+                     depth: int = DEFAULT_SLICE_DEPTH, limit: int = DEFAULT_SLICE_LIMIT) -> dict:
+    """Return a bounded breadth-first view of a node's dependencies in its lexical scope.
+
+    The target has distance zero. Local node IDs, port sources and frontier IDs
+    share the returned scope prefix. Body output paths are absolute.
+    """
+    if type(depth) is not int or not 0 <= depth <= MAX_SLICE_DEPTH:
+        raise LangError("INVALID_SLICE", "Slice depth must be an integer in range.",
+                        path="/depth", minimum=0, maximum=MAX_SLICE_DEPTH)
+    if type(limit) is not int or not 1 <= limit <= MAX_SLICE_LIMIT:
+        raise LangError("INVALID_SLICE", "Slice node limit must be an integer in range.",
+                        path="/limit", minimum=1, maximum=MAX_SLICE_LIMIT)
+    if isinstance(path, str):
+        path = [path]
+    scope = _node_scope(program, path, invalid_code="INVALID_SLICE")
+    prefix, target = path[:-1], path[-1]
+    pending = deque([(target, 0)])
+    discovered = {target}
+    nodes = []
+    while pending and len(nodes) < limit and pending[0][1] <= depth:
+        node_id, distance = pending.popleft()
+        operation = scope.nodes[node_id]
+        dependencies = scope.deps[node_id]
+        port_names, _ = _V2_SIGNATURES[operation["op"]]
+        row = {
+            "id": node_id, "op": operation["op"], "type": deepcopy(scope.node_types[node_id]),
+            "params": deepcopy(_local_params(operation)),
+            "ports": _typed_ports(scope, zip(port_names, dependencies)),
+        }
+        if node_id in scope.bodies:
+            row["body"] = _body_summary(scope.bodies[node_id], [*prefix, node_id])
+        nodes.append(row)
+        for source in dependencies:
+            if source not in discovered:
+                discovered.add(source)
+                pending.append((source, distance + 1))
+    frontier = [{"id": node, "reason": "depth" if distance > depth else "limit"}
+                for node, distance in pending]
+    return {"scope": prefix, "nodes": nodes, "frontier": frontier}
 
 
 def patch(source: dict, change: dict, contracts: dict) -> dict:
