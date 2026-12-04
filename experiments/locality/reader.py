@@ -42,6 +42,7 @@ class Session:
         self.started = False
         self.visible = set()
         self.opened = set()
+        self.last_ids = ()
         self.calls = self.bytes = self.request_bytes = self.denials = self.rows = 0
 
     def metrics(self):
@@ -112,9 +113,11 @@ class Session:
             denied = "read budget"
         if denied:
             self.denials += 1
+            self.last_ids = ()
             message = ("Denied: " + denied + "\n")[:remaining]
         else:
             self.started = True
+            self.last_ids = tuple(row["id"] for row in rows)
             self.visible.add(self.output)
             self.opened.update(ids)
             self.visible.update(ids)

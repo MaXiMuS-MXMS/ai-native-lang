@@ -1,0 +1,856 @@
+{
+  "integrity_ok": true,
+  "unexpected_archives": [],
+  "summary": {
+    "tasks": 2,
+    "tasks_with_fixtures": 2,
+    "unique_inputs": {
+      "public": 2,
+      "selected": 209,
+      "neighbors": 2298,
+      "heldout": 2507
+    },
+    "original_defect_exposing_inputs": {
+      "public": 2,
+      "selected": 111,
+      "neighbors": 0,
+      "heldout": 111
+    },
+    "arms": {
+      "graph-full": {
+        "tasks": 2,
+        "repaired": 2,
+        "statuses": {
+          "scored": 2
+        },
+        "outcomes": {
+          "repaired": 2
+        },
+        "verified_journals": 2,
+        "metrics": {
+          "requests": 2,
+          "bytes": 24878,
+          "request_bytes": 28,
+          "opened": 322,
+          "rows": 322,
+          "denials": 0
+        },
+        "scores": {
+          "public": {
+            "total": 2,
+            "passed": 2,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "selected": {
+            "total": 209,
+            "passed": 209,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "neighbors": {
+            "total": 2298,
+            "passed": 2298,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "heldout": {
+            "total": 2507,
+            "passed": 2507,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          }
+        }
+      },
+      "graph-local": {
+        "tasks": 2,
+        "repaired": 2,
+        "statuses": {
+          "scored": 2
+        },
+        "outcomes": {
+          "repaired": 2
+        },
+        "verified_journals": 2,
+        "metrics": {
+          "requests": 6,
+          "bytes": 11275,
+          "request_bytes": 236,
+          "opened": 113,
+          "rows": 122,
+          "denials": 0
+        },
+        "scores": {
+          "public": {
+            "total": 2,
+            "passed": 2,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "selected": {
+            "total": 209,
+            "passed": 209,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "neighbors": {
+            "total": 2298,
+            "passed": 2298,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "heldout": {
+            "total": 2507,
+            "passed": 2507,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          }
+        }
+      },
+      "python-full": {
+        "tasks": 2,
+        "repaired": 2,
+        "statuses": {
+          "scored": 2
+        },
+        "outcomes": {
+          "repaired": 2
+        },
+        "verified_journals": 2,
+        "metrics": {
+          "requests": 2,
+          "bytes": 11738,
+          "request_bytes": 28,
+          "opened": 322,
+          "rows": 322,
+          "denials": 0
+        },
+        "scores": {
+          "public": {
+            "total": 2,
+            "passed": 2,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "selected": {
+            "total": 209,
+            "passed": 209,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "neighbors": {
+            "total": 2298,
+            "passed": 2298,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "heldout": {
+            "total": 2507,
+            "passed": 2507,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          }
+        }
+      },
+      "python-local": {
+        "tasks": 2,
+        "repaired": 2,
+        "statuses": {
+          "scored": 2
+        },
+        "outcomes": {
+          "repaired": 2
+        },
+        "verified_journals": 2,
+        "metrics": {
+          "requests": 7,
+          "bytes": 5509,
+          "request_bytes": 288,
+          "opened": 92,
+          "rows": 99,
+          "denials": 0
+        },
+        "scores": {
+          "public": {
+            "total": 2,
+            "passed": 2,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "selected": {
+            "total": 209,
+            "passed": 209,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "neighbors": {
+            "total": 2298,
+            "passed": 2298,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          },
+          "heldout": {
+            "total": 2507,
+            "passed": 2507,
+            "incorrect": 0,
+            "errors": 0,
+            "not_run": 0
+          }
+        }
+      }
+    }
+  },
+  "tasks": {
+    "a": {
+      "sizes": {
+        "graph_nodes": 161,
+        "reachable_nodes": 161,
+        "python_bindings": 161,
+        "python_lines": 159,
+        "graph_compact_json_bytes": 11637,
+        "python_source_bytes": 4798
+      },
+      "selector": {
+        "field": "route",
+        "public_lane": 8
+      },
+      "heldout_by_lane": {
+        "0": 95,
+        "1": 102,
+        "2": 102,
+        "3": 101,
+        "4": 101,
+        "5": 102,
+        "6": 102,
+        "7": 102,
+        "8": 102,
+        "9": 102,
+        "10": 102,
+        "11": 102
+      },
+      "fixture_sha256": "d8cda87b14db5037a06dff01efdcbddef4da0a7feb83801ea90f8adbd567b46c",
+      "cases_sha256": "aad40a1d32f0c5605bcb21f7e74a94619e4a6ca07bc86c82818bfe311c8b1b60",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "graph_errors": 0,
+          "python_errors": 0,
+          "example": {
+            "inputs": {
+              "route": 8,
+              "weight": 15,
+              "distance": 7,
+              "reserve": 12
+            },
+            "expected": 118,
+            "graph": {
+              "actual": 172
+            },
+            "python": {
+              "actual": 172
+            }
+          }
+        },
+        "selected": {
+          "total": 102,
+          "same_output": 102,
+          "exposes_defect": 90,
+          "graph_errors": 0,
+          "python_errors": 0
+        },
+        "neighbors": {
+          "total": 1113,
+          "same_output": 1113,
+          "exposes_defect": 0,
+          "graph_errors": 0,
+          "python_errors": 0
+        },
+        "heldout": {
+          "total": 1215,
+          "same_output": 1215,
+          "exposes_defect": 90,
+          "graph_errors": 0,
+          "python_errors": 0
+        },
+        "ok": true
+      },
+      "arms": {
+        "graph-full": {
+          "trace": {
+            "ok": true,
+            "verified_events": 1,
+            "events": 1,
+            "archive_sha256": "24e7bf85c1df638d3c63107b13fbc516aa835ecb90a303726926c653ddcd064d"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 1,
+            "bytes": 12439,
+            "request_bytes": 14,
+            "opened": 161,
+            "rows": 161,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 102,
+              "passed": 102,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1113,
+              "passed": 1113,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1215,
+              "passed": 1215,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_c82d",
+            "port": "right",
+            "before": "distance",
+            "after": "n_1c8a"
+          }
+        },
+        "graph-local": {
+          "trace": {
+            "ok": true,
+            "verified_events": 3,
+            "events": 3,
+            "archive_sha256": "7af30edaa9277e9179f12c4e474a9244bb7cdef5c3dd86069363ae348c3a8198"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 3,
+            "bytes": 5133,
+            "request_bytes": 118,
+            "opened": 52,
+            "rows": 55,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 102,
+              "passed": 102,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1113,
+              "passed": 1113,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1215,
+              "passed": 1215,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_c82d",
+            "port": "right",
+            "before": "distance",
+            "after": "n_1c8a"
+          },
+          "matched_reads": {
+            "matched_requests": 3,
+            "all_matched": true,
+            "distinct_definitions": 52,
+            "delivered_rows": 55,
+            "response_bytes": {
+              "graph": 5133,
+              "python": 2813
+            }
+          }
+        },
+        "python-full": {
+          "trace": {
+            "ok": true,
+            "verified_events": 1,
+            "events": 1,
+            "archive_sha256": "0982de6712800077c90fcb6f437ad93a381044e61fd785878479ef3d48e5b2de"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 1,
+            "bytes": 5869,
+            "request_bytes": 14,
+            "opened": 161,
+            "rows": 161,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 102,
+              "passed": 102,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1113,
+              "passed": 1113,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1215,
+              "passed": 1215,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_c82d",
+            "port": "right",
+            "before": "distance",
+            "after": "n_1c8a"
+          }
+        },
+        "python-local": {
+          "trace": {
+            "ok": true,
+            "verified_events": 4,
+            "events": 4,
+            "archive_sha256": "ad54b6deb46e788c216ef8fb4f7c670a0d3af1bf8bb5d96bd753ca42f2fa31a3"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 4,
+            "bytes": 3029,
+            "request_bytes": 170,
+            "opened": 52,
+            "rows": 58,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 102,
+              "passed": 102,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1113,
+              "passed": 1113,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1215,
+              "passed": 1215,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_c82d",
+            "port": "right",
+            "before": "distance",
+            "after": "n_1c8a"
+          },
+          "matched_reads": {
+            "matched_requests": 4,
+            "all_matched": true,
+            "distinct_definitions": 52,
+            "delivered_rows": 58,
+            "response_bytes": {
+              "graph": 5492,
+              "python": 3029
+            }
+          }
+        }
+      }
+    },
+    "b": {
+      "sizes": {
+        "graph_nodes": 161,
+        "reachable_nodes": 161,
+        "python_bindings": 161,
+        "python_lines": 159,
+        "graph_compact_json_bytes": 11622,
+        "python_source_bytes": 4781
+      },
+      "selector": {
+        "field": "channel",
+        "public_lane": 3
+      },
+      "heldout_by_lane": {
+        "0": 101,
+        "1": 107,
+        "2": 108,
+        "3": 107,
+        "4": 107,
+        "5": 108,
+        "6": 109,
+        "7": 109,
+        "8": 109,
+        "9": 109,
+        "10": 109,
+        "11": 109
+      },
+      "fixture_sha256": "e0c2c88f7d6387b44bf64a80fe93f0169a842cff45944728387b806e0fa88618",
+      "cases_sha256": "3e96782d5d528958f70a05913e016737b86b36135e7fc4bc8fd56fe714ef1773",
+      "baseline": {
+        "public": {
+          "total": 1,
+          "same_output": 1,
+          "exposes_defect": 1,
+          "graph_errors": 0,
+          "python_errors": 0,
+          "example": {
+            "inputs": {
+              "channel": 3,
+              "signal": 10,
+              "reference": 9,
+              "drift": 2
+            },
+            "expected": 64,
+            "graph": {
+              "actual": 94
+            },
+            "python": {
+              "actual": 94
+            }
+          }
+        },
+        "selected": {
+          "total": 107,
+          "same_output": 107,
+          "exposes_defect": 21,
+          "graph_errors": 0,
+          "python_errors": 0
+        },
+        "neighbors": {
+          "total": 1185,
+          "same_output": 1185,
+          "exposes_defect": 0,
+          "graph_errors": 0,
+          "python_errors": 0
+        },
+        "heldout": {
+          "total": 1292,
+          "same_output": 1292,
+          "exposes_defect": 21,
+          "graph_errors": 0,
+          "python_errors": 0
+        },
+        "ok": true
+      },
+      "arms": {
+        "graph-full": {
+          "trace": {
+            "ok": true,
+            "verified_events": 1,
+            "events": 1,
+            "archive_sha256": "63fc6228fc36c336bce137cd2a81cd6c0abdc82fef808a59f0700100d7452213"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 1,
+            "bytes": 12439,
+            "request_bytes": 14,
+            "opened": 161,
+            "rows": 161,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 107,
+              "passed": 107,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1185,
+              "passed": 1185,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1292,
+              "passed": 1292,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_e77b",
+            "port": "left",
+            "before": "n_51b0",
+            "after": "n_d8e2"
+          }
+        },
+        "graph-local": {
+          "trace": {
+            "ok": true,
+            "verified_events": 3,
+            "events": 3,
+            "archive_sha256": "384f54abb03934418ca8c72f6a022b5d569c1cd6455a837ecde3a9ecaebcf2c0"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 3,
+            "bytes": 6142,
+            "request_bytes": 118,
+            "opened": 61,
+            "rows": 67,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 107,
+              "passed": 107,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1185,
+              "passed": 1185,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1292,
+              "passed": 1292,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_e77b",
+            "port": "left",
+            "before": "n_51b0",
+            "after": "n_d8e2"
+          },
+          "matched_reads": {
+            "matched_requests": 3,
+            "all_matched": true,
+            "distinct_definitions": 61,
+            "delivered_rows": 67,
+            "response_bytes": {
+              "graph": 6142,
+              "python": 3307
+            }
+          }
+        },
+        "python-full": {
+          "trace": {
+            "ok": true,
+            "verified_events": 1,
+            "events": 1,
+            "archive_sha256": "f954b8b5f0023e27c1d0df05eaed9533afb4c13eb9df8d332c275a35d5fd8675"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 1,
+            "bytes": 5869,
+            "request_bytes": 14,
+            "opened": 161,
+            "rows": 161,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 107,
+              "passed": 107,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1185,
+              "passed": 1185,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1292,
+              "passed": 1292,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_e77b",
+            "port": "left",
+            "before": "n_51b0",
+            "after": "n_d8e2"
+          }
+        },
+        "python-local": {
+          "trace": {
+            "ok": true,
+            "verified_events": 3,
+            "events": 3,
+            "archive_sha256": "0ecf152fface21816b382c2db0c6f982a9ce46449236c7b8b08986c85d66a403"
+          },
+          "status": "scored",
+          "outcome": "repaired",
+          "metrics": {
+            "requests": 3,
+            "bytes": 2480,
+            "request_bytes": 118,
+            "opened": 40,
+            "rows": 41,
+            "denials": 0
+          },
+          "admitted": true,
+          "scores": {
+            "public": {
+              "total": 1,
+              "passed": 1,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "selected": {
+              "total": 107,
+              "passed": 107,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "neighbors": {
+              "total": 1185,
+              "passed": 1185,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            },
+            "heldout": {
+              "total": 1292,
+              "passed": 1292,
+              "incorrect": 0,
+              "errors": 0,
+              "not_run": 0
+            }
+          },
+          "answer": {
+            "target": "n_e77b",
+            "port": "left",
+            "before": "n_51b0",
+            "after": "n_d8e2"
+          },
+          "matched_reads": {
+            "matched_requests": 3,
+            "all_matched": true,
+            "distinct_definitions": 40,
+            "delivered_rows": 41,
+            "response_bytes": {
+              "graph": 4255,
+              "python": 2480
+            }
+          }
+        }
+      }
+    }
+  }
+}

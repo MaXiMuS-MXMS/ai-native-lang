@@ -8,9 +8,11 @@ from pathlib import Path
 
 from .core import LangError, Program
 from . import __version__, drafts
-from .editing import inspect_node, patch, verify
+from .editing import (DEFAULT_SLICE_DEPTH, DEFAULT_SLICE_LIMIT, MAX_SLICE_DEPTH, MAX_SLICE_LIMIT,
+                      dependency_slice, inspect_node, patch, verify)
 from .protocol import agent_protocol
 from .schema import graph_schema
+from .slice_format import compact_slice
 
 
 def load_json(path):
@@ -68,6 +70,7 @@ def arguments():
         ("check", "Validate the graph and infer node types", []),
         ("run", "Evaluate a graph on one input object", ["input"]),
         ("inspect", "Read one operation and its immediate neighbors", ["path"]),
+        ("slice", "Read a bounded slice of upstream data dependencies", ["path"]),
         ("verify", "Run the independent contract cases", ["contract"]),
         ("patch", "Emit the corrected graph after all contract cases pass", ["change", "contract"]),
     ]:
@@ -76,6 +79,13 @@ def arguments():
         if name == "inspect":
             command.add_argument("--local", action="store_true",
                                  help="Summarize nested bodies and show their output paths")
+        if name == "slice":
+            command.add_argument("--depth", type=int, default=DEFAULT_SLICE_DEPTH,
+                                 help=f"Maximum edges from the target (0..{MAX_SLICE_DEPTH}, default %(default)s)")
+            command.add_argument("--limit", type=int, default=DEFAULT_SLICE_LIMIT,
+                                 help=f"Maximum node definitions (1..{MAX_SLICE_LIMIT}, default %(default)s)")
+            command.add_argument("--compact", action="store_true",
+                                 help="Emit single-line JSON with named sources and one type per node or frontier ID")
         for field in extra:
             if field == "path":
                 command.add_argument("path", nargs="+", help="node IDs from outer scope to inspected node")
@@ -133,6 +143,9 @@ def dispatch(args):
     if args.command == "inspect":
         target = args.path[0] if len(args.path) == 1 else args.path
         return inspect_node(program, target, local=args.local), 0
+    if args.command == "slice":
+        view = dependency_slice(program, args.path, depth=args.depth, limit=args.limit)
+        return (compact_slice(view) if args.compact else view), 0
     report = verify(program, load_json(args.contract))
     return report, 0 if report["ok"] else 1
 
@@ -148,7 +161,8 @@ def main():
         result = {"ok": False, "error": {"code": "E_LIMIT", "message": "JSON nesting exceeds the runtime limit."}}
         status = 2
     # ASCII escaping keeps redirected JSON portable across terminal encodings.
-    print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))
+    layout = {"separators": (",", ":")} if getattr(args, "compact", False) else {"indent": 2}
+    print(json.dumps(result, ensure_ascii=True, allow_nan=False, **layout))
     return status
 
 

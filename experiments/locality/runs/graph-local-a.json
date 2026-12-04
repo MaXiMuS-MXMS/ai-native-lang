@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "request": {
+        "op": "start"
+      },
+      "sha256": "ff83029d0c9df18a1af9815efc24867b08e1dcc4578db33c18ed3ddcbad70f2a"
+    },
+    {
+      "request": {
+        "op": "read",
+        "target": "n_9b03",
+        "depth": 3,
+        "limit": 24
+      },
+      "sha256": "5a8fdef5e4728dec64d827e66b6f3aa7bac26364196f7daf71d49782a20cd5e9"
+    },
+    {
+      "request": {
+        "op": "read",
+        "target": "n_39f0",
+        "depth": 7,
+        "limit": 52
+      },
+      "sha256": "dcbe912482f62c6ade32e7311bf4d5a36bdde6b69c23d933adfb143806ce1d44"
+    }
+  ],
+  "answer": {
+    "target": "n_c82d",
+    "port": "right",
+    "before": "distance",
+    "after": "n_1c8a"
+  }
+}

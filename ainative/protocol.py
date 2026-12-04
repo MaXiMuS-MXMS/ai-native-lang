@@ -3,6 +3,7 @@
 from typing import Any
 
 from .core import MAX_TRACE_SAMPLES
+from .editing import DEFAULT_SLICE_DEPTH, DEFAULT_SLICE_LIMIT, MAX_SLICE_DEPTH, MAX_SLICE_LIMIT
 from .schema import _closed, _ref
 
 
@@ -90,6 +91,23 @@ def agent_protocol() -> dict[str, Any]:
                                    "A multiple-ID CLI result also includes the supplied path. With "
                                    "--local, map/fold bodies become a top-level body summary with inputs, output_type "
                                    "and output_path. Pass those path elements to inspect to follow the body result."},
+            "slice": {"argv": ["slice", "PROGRAM", "ID..."],
+                      "options": {
+                          "--depth": {"type": "integer", "default": DEFAULT_SLICE_DEPTH,
+                                      "minimum": 0, "maximum": MAX_SLICE_DEPTH},
+                          "--limit": {"type": "integer", "default": DEFAULT_SLICE_LIMIT,
+                                      "minimum": 1, "maximum": MAX_SLICE_LIMIT},
+                          "--compact": {"type": "flag", "default": False},
+                      },
+                      "returns": "scope is the common path prefix. nodes lists distinct definitions breadth first, "
+                                 "starting at the target (depth zero) and following canonical port order. Each has "
+                                 "id, op, type, params and ports with source IDs and types. For a map or fold, "
+                                 "body.output_path enters its body in a separate request. frontier lists the first "
+                                 "omitted dependencies as {id, reason}, with reason depth beyond the requested "
+                                 "distance and limit otherwise. Append a local ID to scope to request it. "
+                                 "With --compact, format is named-slice-v1. args maps every port name to its source "
+                                 "ID. Look up its type on the node or frontier entry with that ID. Omitted params "
+                                 "expand to {}."},
             "patch": {"argv": ["patch", "PROGRAM", "CHANGE", "CONTRACT"],
                       "returns": "The complete edited program after type checks and all contract cases pass."},
             "trace": {"argv": ["trace", "PROGRAM", "INPUT", "ID..."],

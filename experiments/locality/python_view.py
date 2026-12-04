@@ -1,6 +1,7 @@
 """Def-use slices and guarded edits for the study's flat, typed Python sources."""
 
 import ast
+import keyword
 from collections import deque
 from dataclasses import dataclass
 
@@ -29,7 +30,7 @@ class PythonView:
             raise ValueError("Expected one solve function")
         func = module.body[0]
         args = func.args
-        if (func.name != "solve" or func.decorator_list or args.vararg or args.kwarg
+        if (func.name != "solve" or func.decorator_list or getattr(func, "type_params", ()) or args.vararg or args.kwarg
                 or args.defaults or any(default is not None for default in args.kw_defaults)
                 or not isinstance(func.returns, ast.Name) or func.returns.id != "int"):
             raise ValueError("Expected a plain solve function with required arguments and int return")
@@ -150,6 +151,8 @@ class PythonView:
         if read.id != change["before"]:
             raise ValueError(f"Guard mismatch: found {read.id!r} at {name!r}, port {port!r}")
         after = change["after"]
+        if not after.isidentifier() or keyword.iskeyword(after):
+            raise ValueError(f"Expected a Python identifier, got {after!r}")
         replacement = self._bindings.get(after)
         if replacement is None or replacement.order >= binding.order:
             raise ValueError(f"Replacement {after!r} is not defined before {name!r}")
