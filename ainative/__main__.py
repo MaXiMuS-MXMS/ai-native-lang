@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .core import LangError, Program
-from . import __version__, drafts
+from . import __version__, drafts, find_witness
 from .editing import (DEFAULT_SLICE_DEPTH, DEFAULT_SLICE_LIMIT, MAX_SLICE_DEPTH, MAX_SLICE_LIMIT,
                       dependency_slice, inspect_node, patch, verify)
 from .protocol import agent_protocol
@@ -73,6 +73,8 @@ def arguments():
         ("slice", "Read a bounded slice of upstream data dependencies", ["path"]),
         ("verify", "Run the independent contract cases", ["contract"]),
         ("patch", "Emit the corrected graph after all contract cases pass", ["change", "contract"]),
+        ("witness", "Find an input that distinguishes two contract-passing edits",
+         ["left", "right", "contract", "domain"]),
     ]:
         command = commands.add_parser(name, help=description)
         command.add_argument("program")
@@ -86,6 +88,13 @@ def arguments():
                                  help=f"Maximum node definitions (1..{MAX_SLICE_LIMIT}, default %(default)s)")
             command.add_argument("--compact", action="store_true",
                                  help="Emit single-line JSON with named sources and one type per node or frontier ID")
+        if name == "witness":
+            command.add_argument("--budget", type=int, required=True,
+                                 help="Maximum number of distinct domain inputs to check (zero or more)")
+            command.add_argument("--strategy", choices=("directed", "uniform"), default="directed",
+                                 help="Order in which to search the input domain (default %(default)s)")
+            command.add_argument("--seed", type=int, default=0,
+                                 help="Integer search seed (default %(default)s)")
         for field in extra:
             if field == "path":
                 command.add_argument("path", nargs="+", help="node IDs from outer scope to inspected node")
@@ -132,6 +141,10 @@ def dispatch(args):
     source = load_json(args.program)
     if args.command == "patch":
         return patch(source, load_json(args.change), load_json(args.contract)), 0
+    if args.command == "witness":
+        return find_witness(source, load_json(args.left), load_json(args.right),
+                            load_json(args.contract), load_json(args.domain), budget=args.budget,
+                            strategy=args.strategy, seed=args.seed), 0
     program = Program(source)
     if args.command == "check":
         return {"ok": True, "output": program.output, "types": program.node_types}, 0

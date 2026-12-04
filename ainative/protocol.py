@@ -8,10 +8,57 @@ from .schema import _closed, _ref
 
 
 _GRAPH_URI = "urn:ainative:graph:2"
+_FORMATS_URI = "urn:ainative:authoring:1"
 
 
 def _graph_type(definition: str) -> dict[str, str]:
     return {"$ref": f"{_GRAPH_URI}#/$defs/{definition}"}
+
+
+def _witness_formats() -> dict[str, Any]:
+    named_values = {"type": "object", "propertyNames": _graph_type("name")}
+    count = {**_ref("reportInteger"), "minimum": 0, "pattern": "^0x"}
+    return {
+        "left": _ref("change"),
+        "right": _ref("change"),
+        "concreteValue": {"oneOf": [
+            _graph_type("scalar"),
+            {"type": "array", "items": _ref("concreteValue")},
+            {**named_values, "additionalProperties": _ref("concreteValue")},
+        ]},
+        "domain": _closed({
+            "version": {"type": "integer", "const": 1},
+            "inputs": {**named_values, "additionalProperties": {
+                "type": "array", "minItems": 1, "uniqueItems": True, "items": _ref("concreteValue"),
+            }},
+        }),
+        "reportInteger": {
+            "description": "Integer through 2000 magnitude bits, otherwise its exact signed hexadecimal string.",
+            "oneOf": [{"type": "integer"}, {"type": "string", "pattern": "^-?0x[1-9a-f][0-9a-f]*$"}],
+        },
+        "witnessObservation": {"oneOf": [
+            _closed({"value": _ref("concreteValue")}),
+            _closed({"error": {"type": "object", "required": ["code", "message"],
+                               "properties": {"code": {"type": "string"}, "message": {"type": "string"}}}}),
+        ]},
+        "witnessEvidence": _closed({
+            "inputs": {**named_values, "additionalProperties": _ref("concreteValue")},
+            "left": _ref("witnessObservation"), "right": _ref("witnessObservation"),
+        }),
+        "witnessResult": {
+            **_closed({
+                "status": {"enum": ["divergent", "agree_on_domain", "inconclusive"]},
+                "checked": count, "domain_size": {**count, "minimum": 1}, "unresolved": count,
+                "strategy": {"enum": ["directed", "uniform"]}, "seed": _ref("reportInteger"),
+                "budget": count, "witness": {},
+                "reasons": {"type": "array", "uniqueItems": True,
+                            "items": {"enum": ["budget_exhausted", "runtime_limit", "runtime_error"]}},
+            }),
+            "if": {"properties": {"status": {"const": "divergent"}}},
+            "then": {"properties": {"witness": _ref("witnessEvidence")}},
+            "else": {"properties": {"witness": {"type": "null"}}},
+        },
+    }
 
 
 def _formats() -> dict[str, Any]:
@@ -22,9 +69,11 @@ def _formats() -> dict[str, Any]:
     }
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:ainative:authoring:1",
-        "oneOf": [_ref(key) for key in ("signature", "contract", "fill", "reopen", "change", "draft", "program")],
+        "$id": _FORMATS_URI,
+        "oneOf": [_ref(key) for key in ("signature", "contract", "fill", "reopen", "change", "draft",
+                                         "program", "domain", "witnessResult")],
         "$defs": {
+            **_witness_formats(),
             "signature": _closed({
                 "inputs": _graph_type("typeMap"), "output": _graph_type("valueType"),
                 "goal": _graph_type("name"),
@@ -110,6 +159,18 @@ def agent_protocol() -> dict[str, Any]:
                                  "expand to {}."},
             "patch": {"argv": ["patch", "PROGRAM", "CHANGE", "CONTRACT"],
                       "returns": "The complete edited program after type checks and all contract cases pass."},
+            "witness": {"argv": ["witness", "PROGRAM", "LEFT", "RIGHT", "CONTRACT", "DOMAIN", "--budget", "N"],
+                        "options": {
+                            "--budget": {"type": "integer", "minimum": 0, "required": True},
+                            "--strategy": {"enum": ["directed", "uniform"], "default": "directed"},
+                            "--seed": {"type": "integer", "default": 0},
+                        },
+                        "result_schema": {"$ref": _FORMATS_URI + "#/$defs/witnessResult"},
+                        "returns": "divergent includes the distinguishing inputs and both observations. "
+                                   "agree_on_domain means every input in DOMAIN returned equal values. "
+                                   "inconclusive reports budget_exhausted for remaining inputs, runtime_limit "
+                                   "for paired resource failures, or runtime_error for other paired errors. "
+                                   "checked counts distinct inputs tried, unresolved counts paired failures."},
             "trace": {"argv": ["trace", "PROGRAM", "INPUT", "ID..."],
                       "options": {"--limit": {"default": 4, "minimum": 1, "maximum": MAX_TRACE_SAMPLES}},
                       "returns": "Execution result with samples of the selected node's inputs and outputs. "
@@ -118,12 +179,13 @@ def agent_protocol() -> dict[str, Any]:
                        "returns": "Contract pass count and case-level mismatches."},
         },
         "io": (
-            "Append argv to cli. Uppercase operands are paths to JSON files. ID... means one or more "
-            "literal node IDs as separate arguments. For IDs beginning with a hyphen, put -- before the IDs. "
+            "Append argv to cli. Uppercase operands are paths to JSON files except N (a decimal integer) "
+            "and ID... (one or more "
+            "literal node IDs as separate arguments). For IDs beginning with a hyphen, put -- before the IDs. "
             "Use - for one JSON file operand to read stdin. "
             "Write versions and revisions as JSON integers without a decimal point or exponent. "
             "Valid command invocations emit one JSON value on stdout. Exit 0 signals success, 1 a verify mismatch "
-            "and 2 a diagnostic. Save successful draft outputs for subsequent edits."
+            "and 2 a diagnostic. All three witness statuses exit 0. Save successful draft outputs for subsequent edits."
         ),
         "schema_resources": {_GRAPH_URI: ["schema", "--version", "2"]},
         "format_usage": "Register formats under its $id and each schema_resources URI with the JSON returned by "
@@ -139,6 +201,12 @@ def agent_protocol() -> dict[str, Any]:
                            "an existing args or params field, its observed value in before, and the proposed after. "
                            "A single root node may also be addressed with node. The guard checks only the addressed "
                            "field in the supplied graph. To publish concurrently, compare the storage revision separately.",
+            "witness": "LEFT and RIGHT are single guarded changes. Each must apply to the same PROGRAM and pass "
+                       "CONTRACT independently. DOMAIN lists every declared input exactly once. Each array holds "
+                       "distinct values of that input's declared type. Search their Cartesian product, which "
+                       "contains one empty input object for an input-free graph. One budget unit runs both edits "
+                       "on one domain input. directed prioritizes inputs using the graph. uniform samples without "
+                       "replacement. A witness records unequal values or one value and one execution diagnostic.",
             "revisions": "base_revision must equal the supplied draft's revision. Each successful fill step or reopen "
                          "returns a new revision increased by one and preserves the signature and contract. "
                          "A fill array uses successive base revisions and returns the final draft. If a step fails, "

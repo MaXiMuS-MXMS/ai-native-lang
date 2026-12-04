@@ -1,3 +1,5 @@
 """Typed graph interpreter and programming tools for AI agents."""
 
-__version__ = "0.3.0"
+from .witness import find_witness
+
+__version__ = "0.4.0"
