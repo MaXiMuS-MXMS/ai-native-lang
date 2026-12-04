@@ -99,9 +99,16 @@ def _formats() -> dict[str, Any]:
             "reopen": _closed({
                 "base_revision": _ref("revision"), "path": _ref("path"), "goal": _graph_type("name"),
             }),
-            "change": {"oneOf": [
+            "singleChange": {"oneOf": [
                 _closed({"path": _ref("path"), **field_edit}),
                 _closed({"node": _graph_type("name"), **field_edit}),
+            ]},
+            "change": {"oneOf": [
+                _ref("singleChange"),
+                _closed({
+                    "version": {"type": "integer", "const": 1},
+                    "edits": {"type": "array", "minItems": 1, "uniqueItems": True, "items": _ref("singleChange")},
+                }),
             ]},
             "program": {"$ref": _GRAPH_URI},
             "draft": _closed({
@@ -158,7 +165,8 @@ def agent_protocol() -> dict[str, Any]:
                                  "ID. Look up its type on the node or frontier entry with that ID. Omitted params "
                                  "expand to {}."},
             "patch": {"argv": ["patch", "PROGRAM", "CHANGE", "CONTRACT"],
-                      "returns": "The complete edited program after type checks and all contract cases pass."},
+                      "returns": "The complete edited program after applying one guarded edit or an atomic batch, "
+                                 "type-checking the result and passing all contract cases."},
             "witness": {"argv": ["witness", "PROGRAM", "LEFT", "RIGHT", "CONTRACT", "DOMAIN", "--budget", "N"],
                         "options": {
                             "--budget": {"type": "integer", "minimum": 0, "required": True},
@@ -197,14 +205,18 @@ def agent_protocol() -> dict[str, Any]:
                          "Start checks case values against the signature. The global goal persists in the draft signature.",
             "paths": "Use a nonempty array of literal IDs. Each preceding ID enters that map or fold node's body. "
                      "Use paths from status for open holes. In the CLI, pass one argument per ID.",
-            "field_edits": "For a finished program, inspect the target by scoped path. Supply that path in CHANGE, "
-                           "an existing args or params field, its observed value in before, and the proposed after. "
-                           "A single root node may also be addressed with node. The guard checks only the addressed "
-                           "field in the supplied graph. To publish concurrently, compare the storage revision separately.",
-            "witness": "LEFT and RIGHT are single guarded changes. Each must apply to the same PROGRAM and pass "
+            "field_edits": "Address an existing args or params field by path, or by node for a root ID. Supply "
+                           "section, field, before and after. CHANGE accepts one edit or a version 1 object with a "
+                           "nonempty edits array of single edits. Each before must match the value and type in "
+                           "the original PROGRAM. Writing the same field twice or replacing params.body alongside "
+                           "an edit inside that body raises PATCH_OVERLAP. Batch member errors carry a zero-based "
+                           "edit_index. PATCH_OVERLAP also carries conflicting_index for the earlier write. "
+                           "Type checks and the contract run on the combined candidate. To publish concurrently, "
+                           "compare the storage revision separately.",
+            "witness": "LEFT and RIGHT each accept either CHANGE form. Both apply to the same PROGRAM and must pass "
                        "CONTRACT independently. DOMAIN lists every declared input exactly once. Each array holds "
                        "distinct values of that input's declared type. Search their Cartesian product, which "
-                       "contains one empty input object for an input-free graph. One budget unit runs both edits "
+                       "contains one empty input object for an input-free graph. One budget unit runs both candidates "
                        "on one domain input. directed prioritizes inputs using the graph. uniform samples without "
                        "replacement. A witness records unequal values or one value and one execution diagnostic.",
             "revisions": "base_revision must equal the supplied draft's revision. Each successful fill step or reopen "
@@ -240,5 +252,9 @@ def agent_protocol() -> dict[str, Any]:
                     {"id": "amount", "op": "const", "args": {}, "params": {"value": 1}},
                 ]},
             ],
+            "change": {"version": 1, "edits": [
+                {"node": "result", "section": "args", "field": "left", "before": "value", "after": "amount"},
+                {"path": ["result"], "section": "args", "field": "right", "before": "amount", "after": "value"},
+            ]},
         },
     }

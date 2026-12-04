@@ -11,7 +11,7 @@ python experiments/witness/best_times.py --export best-times-trial
 python -m ainative witness best-times-trial/base.json best-times-trial/left.json best-times-trial/right.json best-times-trial/contract.json best-times-trial/domain.json --budget 21
 ```
 
-В Python доступна функция `ainative.find_witness(base, left, right, contract, domain, *, budget, strategy="directed", seed=0)`. Первые пять аргументов — обычные объекты, прочитанные из JSON. Обе правки используют существующий формат `patch` с адресом узла и ожидаемым прежним значением. Устаревший адрес, нарушение типов или провал исходного контракта останавливают сравнение. Сам исходный граф может проваливать контракт.
+В Python доступна функция `ainative.find_witness(base, left, right, contract, domain, *, budget, strategy="directed", seed=0)`. Первые пять аргументов — обычные объекты, прочитанные из JSON. Каждый из кандидатов может содержать одну адресную правку или целый атомарный пакет. Устаревшее значение поля, нарушение типов или провал контракта останавливают сравнение. В диагностике поле `candidate` указывает сторону (`left` или `right`). Сам исходный граф может проваливать контракт. [Формат пакета](atomic.md)
 
 ## Область и бюджет
 

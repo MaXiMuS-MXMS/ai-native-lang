@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "inputs": {
+    "a": {"record": {"legacy": "int", "stable": "str"}},
+    "b": {"record": {"legacy": "int", "stable": "str"}}
+  },
+  "nodes": [
+    {"id": "in_a", "op": "input", "args": {}, "params": {"name": "a"}},
+    {"id": "in_b", "op": "input", "args": {}, "params": {"name": "b"}},
+    {"id": "g17", "op": "get", "args": {"record": "in_a"}, "params": {"field": "legacy"}},
+    {"id": "g42", "op": "get", "args": {"record": "in_b"}, "params": {"field": "legacy"}},
+    {"id": "out", "op": "eq", "args": {"left": "g17", "right": "g42"}}
+  ],
+  "output": "out"
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "edits": [
+    {"path": ["g17"], "section": "params", "field": "field", "before": "legacy", "after": "stable"},
+    {"path": ["g42"], "section": "params", "field": "field", "before": "legacy", "after": "stable"}
+  ]
+}

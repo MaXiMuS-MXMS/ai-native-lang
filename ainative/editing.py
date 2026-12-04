@@ -254,8 +254,7 @@ def dependency_slice(program: Program, path: str | list[str], *,
     return {"scope": prefix, "nodes": nodes, "frontier": frontier}
 
 
-def patch(source: dict, change: dict, contracts: dict) -> dict:
-    """Replace one guarded field at a root ID or a scoped path and verify the whole graph."""
+def _validate_edit(change):
     required = {"section", "field", "before", "after"}
     if not isinstance(change, dict) or set(change) not in (required | {"node"}, required | {"path"}):
         raise LangError(
@@ -271,7 +270,9 @@ def patch(source: dict, change: dict, contracts: dict) -> dict:
     for key in ("before", "after"):
         _require_json(change[key], "INVALID_PATCH", f"/{key}")
 
-    base = Program(source)
+
+def _stage_edit(base, change, index, writes, edited_bodies):
+    """Resolve this field against the base and record its write by literal ID path."""
     scoped = "path" in change
     if scoped:
         path = change["path"]
@@ -279,7 +280,7 @@ def patch(source: dict, change: dict, contracts: dict) -> dict:
     else:
         path = [change["node"]]
         scope = base
-    node_id, field = path[-1], change["field"]
+    node_id, section, field = path[-1], change["section"], change["field"]
     operation = _get_node(scope, node_id)
     fields = operation.get(section)
     target = {"node": node_id, "section": section, "field": field}
@@ -287,20 +288,97 @@ def patch(source: dict, change: dict, contracts: dict) -> dict:
         target["node_path"] = path.copy()
     if not isinstance(fields, dict) or field not in fields:
         raise LangError("INVALID_PATCH", "The target field does not exist.", **target)
+
+    def overlap(previous):
+        return LangError("PATCH_OVERLAP", "Two edits write to overlapping fields.",
+                         conflicting_index=previous, **target)
+
+    path = tuple(path)
+    body_field = ("params", "body")
+    for length in range(1, len(path)):
+        owner = path[:length]
+        prior = writes.get(owner, {}).get(body_field)
+        if prior is not None:
+            raise overlap(prior[0])
+        # A later replacement of this body must also detect an earlier descendant.
+        edited_bodies.setdefault(owner, index)
+    node_writes = writes.setdefault(path, {})
+    key = (section, field)
+    if key in node_writes:
+        raise overlap(node_writes[key][0])
+    if key == body_field and path in edited_bodies:
+        raise overlap(edited_bodies[path])
     if _json_key(fields[field]) != _json_key(change["before"]):
         raise LangError(
             "PATCH_CONFLICT", "The target differs from the expected prior value.",
-            **target, expected=change["before"], actual=fields[field],
+            **target, expected=deepcopy(change["before"]), actual=fields[field],
         )
-    replacement = {**operation, section: {**fields, field: change["after"]}}
+    node_writes[key] = (index, change["after"])
+
+
+def _apply_edits(scope, prefix, writes, edited_bodies):
+    """Copy changed occurrences separately, even when the caller shared a node or body."""
+    nodes = scope.source["nodes"].copy()
+    for index, original in enumerate(nodes):
+        node_id = original["id"]
+        path = (*prefix, node_id)
+        if path not in writes and path not in edited_bodies:
+            continue
+        updated = dict(original)
+        for (section, field), (_, after) in writes.get(path, {}).items():
+            updated[section] = {**updated[section], field: after}
+        if path in edited_bodies:
+            body = _apply_edits(scope.bodies[node_id], path, writes, edited_bodies)
+            updated["params"] = {**updated["params"], "body": body}
+        nodes[index] = updated
+    return {**scope.source, "nodes": nodes}
+
+
+def _patch_program(source):
     try:
-        candidate = Program(_replace_nodes(base, path, [replacement]))
+        return Program(source)
+    except LangError as error:
+        # A rejected graph never reaches Program's detached snapshot. Type errors
+        # can still refer to objects in the caller's source or replacement body.
+        error.details = deepcopy(error.details)
+        raise
+
+
+def patch(source: dict, change: dict, contracts: dict) -> dict:
+    """Apply one guarded edit or a version-1 group, then check the complete candidate."""
+    grouped = isinstance(change, dict) and set(change) == {"version", "edits"}
+    if grouped:
+        if type(change["version"]) is not int or change["version"] != 1:
+            raise LangError("INVALID_PATCH", "Expected patch version 1.", path="/version")
+        edits = change["edits"]
+        if not isinstance(edits, list) or not edits:
+            raise LangError("INVALID_PATCH", "Expected a nonempty array of edits.", path="/edits")
+    else:
+        # Single-edit requests have always reported syntax errors before source errors.
+        _validate_edit(change)
+        edits = [change]
+
+    base = _patch_program(source)
+    writes = {}
+    edited_bodies = {}
+    for index, edit in enumerate(edits):
+        try:
+            if grouped:
+                _validate_edit(edit)
+            _stage_edit(base, edit, index, writes, edited_bodies)
+        except LangError as error:
+            if grouped:
+                error.details["edit_index"] = index
+            raise
+
+    try:
+        candidate = _patch_program(_apply_edits(base, (), writes, edited_bodies))
         report = verify(candidate, contracts)
         if not report["ok"]:
             raise LangError("CONTRACT_FAILED", "The edited program failed its contract.", report=report)
     except LangError as error:
-        if scoped:
+        if not grouped and "path" in change:
             # A change can invalidate a different node, whose diagnostic keeps its own location.
-            error.details["edit_path"] = path.copy()
+            error.details["edit_path"] = change["path"].copy()
         raise
     return candidate.source

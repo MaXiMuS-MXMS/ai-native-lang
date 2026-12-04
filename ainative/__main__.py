@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 
 from .core import LangError, Program
-from . import __version__, drafts, find_witness
+from . import __version__, drafts, find_witness, patch
 from .editing import (DEFAULT_SLICE_DEPTH, DEFAULT_SLICE_LIMIT, MAX_SLICE_DEPTH, MAX_SLICE_LIMIT,
-                      dependency_slice, inspect_node, patch, verify)
+                      dependency_slice, inspect_node, verify)
 from .protocol import agent_protocol
 from .schema import graph_schema
 from .slice_format import compact_slice
@@ -72,8 +72,8 @@ def arguments():
         ("inspect", "Read one operation and its immediate neighbors", ["path"]),
         ("slice", "Read a bounded slice of upstream data dependencies", ["path"]),
         ("verify", "Run the independent contract cases", ["contract"]),
-        ("patch", "Emit the corrected graph after all contract cases pass", ["change", "contract"]),
-        ("witness", "Find an input that distinguishes two contract-passing edits",
+        ("patch", "Apply guarded field edits atomically and emit the contract-passing graph", ["change", "contract"]),
+        ("witness", "Find an input that distinguishes two contract-passing changes",
          ["left", "right", "contract", "domain"]),
     ]:
         command = commands.add_parser(name, help=description)
@@ -98,6 +98,9 @@ def arguments():
         for field in extra:
             if field == "path":
                 command.add_argument("path", nargs="+", help="node IDs from outer scope to inspected node")
+            elif field in ("change", "left", "right"):
+                command.add_argument(field, help='JSON file containing one guarded field edit or {"version": 1, '
+                                                 '"edits": [...]}')
             else:
                 command.add_argument(field)
     trace = commands.add_parser("trace", help="Observe a node during execution")

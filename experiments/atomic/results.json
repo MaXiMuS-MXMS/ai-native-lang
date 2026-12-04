@@ -1,0 +1,111 @@
+{
+  "coupled_operand_types": {
+    "accepted_pair_orders": 2,
+    "singleton_codes": [
+      "E_TYPE",
+      "E_TYPE"
+    ]
+  },
+  "diagnostic_controls": {
+    "E_CYCLE": 2,
+    "E_REF": 2,
+    "E_TYPE": 2,
+    "body_and_sibling_orders": 2,
+    "overlap_orders": 4,
+    "stale_orders": 2
+  },
+  "ordered_subsets": {
+    "accepted_orders": 325,
+    "contract_rejected_orders": 325,
+    "distinct_fields": 5,
+    "nonempty_subsets": 31,
+    "orders_by_edit_count": {
+      "1": 5,
+      "2": 20,
+      "3": 60,
+      "4": 120,
+      "5": 120
+    }
+  },
+  "parcel_pricing": {
+    "contract_cases": 4,
+    "contract_passes": {
+      "atomic": 4,
+      "original": 1,
+      "p_17.then": 1,
+      "p_73.left": 3
+    },
+    "price_oracle": {
+      "base_inclusive": [
+        0,
+        5
+      ],
+      "fee_inclusive": [
+        0,
+        5
+      ],
+      "inputs": 72,
+      "matches": {
+        "atomic": 72,
+        "original": 12,
+        "p_17.then": 12,
+        "p_73.left": 42
+      },
+      "rush": [
+        false,
+        true
+      ]
+    },
+    "single_root_operand_rewires": {
+      "attempted": 35,
+      "by_outcome": {
+        "CONTRACT_FAILED": 16,
+        "E_CYCLE": 10,
+        "E_TYPE": 9
+      },
+      "original_arg_fields": 7,
+      "passing_contract": 0,
+      "root_node_ids": 6,
+      "well_typed": 16
+    },
+    "weaker_contract_witness": {
+      "domain": {
+        "base": [
+          9
+        ],
+        "fee": [
+          4
+        ],
+        "rush": [
+          true,
+          false
+        ]
+      },
+      "search": {
+        "budget": 2,
+        "checked": 2,
+        "domain_size": 2,
+        "reasons": [],
+        "seed": 0,
+        "status": "divergent",
+        "strategy": "directed",
+        "unresolved": 0,
+        "witness": {
+          "inputs": {
+            "base": 9,
+            "fee": 4,
+            "rush": false
+          },
+          "left": {
+            "value": 22
+          },
+          "right": {
+            "value": 18
+          }
+        }
+      },
+      "shared_contract_case": "both_parcels_express"
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "same_legacy_different_stable",
+      "inputs": {
+        "a": {"legacy": 7, "stable": "A"},
+        "b": {"legacy": 7, "stable": "B"}
+      },
+      "expected": false
+    }
+  ]
+}

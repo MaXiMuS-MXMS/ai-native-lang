@@ -1,4 +1,4 @@
-"""Compare two contract-passing guarded edits on a finite input domain."""
+"""Compare two contract-passing changes on a finite input domain."""
 
 from itertools import chain
 
@@ -41,10 +41,11 @@ def find_witness(base: dict, left: dict, right: dict, contract: dict, domain: di
                  budget: int, strategy: str = "directed", seed: int = 0) -> dict:
     """Find a concrete disagreement, or report exactly how much of the domain was checked.
 
-    Both candidates must pass the same contract. The budget counts distinct input
-    objects run on both programs. Agreement requires two equal, typed JSON values
-    on every input. An error on just one side is observable. Two errors leave
-    the input unresolved. Reasons describe an inconclusive search.
+    Each candidate is a guarded field edit or an atomic version 1 batch of edits.
+    Both apply to the same base and must pass the same contract. The budget counts
+    distinct input objects run on both programs. Agreement requires two equal,
+    typed JSON values on every input. An error on just one side is observable.
+    Two errors leave the input unresolved. Reasons describe an inconclusive search.
 
     Report metadata integers above 2000 magnitude bits use exact signed hexadecimal
     strings (e.g. -0x...) so even large domain sizes can be encoded as JSON.

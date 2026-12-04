@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "inputs": {"rush": "bool", "base": "int", "fee": "int"},
+  "nodes": [
+    {"id": "p_48", "op": "input", "args": {}, "params": {"name": "base"}},
+    {"id": "p_62", "op": "input", "args": {}, "params": {"name": "rush"}},
+    {"id": "p_13", "op": "input", "args": {}, "params": {"name": "fee"}},
+    {"id": "p_89", "op": "add", "args": {"left": "p_48", "right": "p_13"}},
+    {"id": "p_17", "op": "choose", "args": {"condition": "p_62", "then": "p_48", "else": "p_48"}},
+    {"id": "p_73", "op": "add", "args": {"left": "p_48", "right": "p_17"}}
+  ],
+  "output": "p_73"
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "both_parcels_express",
+      "inputs": {"base": 9, "fee": 4, "rush": true},
+      "expected": 26
+    },
+    {
+      "id": "only_first_parcel_express",
+      "inputs": {"base": 9, "fee": 4, "rush": false},
+      "expected": 22
+    },
+    {
+      "id": "only_the_first_fee_at_zero_base",
+      "inputs": {"base": 0, "fee": 5, "rush": false},
+      "expected": 5
+    },
+    {
+      "id": "no_express_fee",
+      "inputs": {"base": 7, "fee": 0, "rush": true},
+      "expected": 14
+    }
+  ]
+}
