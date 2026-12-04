@@ -6,6 +6,7 @@ from itertools import product
 from ainative.core import LangError, MAX_INT_BITS, Program
 from ainative.editing import patch
 from ainative.witness import find_witness
+from ainative.witness_domain import Domain
 
 
 def graph(inputs, nodes, output, version=1):
@@ -196,6 +197,24 @@ class WitnessTests(unittest.TestCase):
             permutations.append(tuple(ranks))
         self.assertGreater(len(set(permutations)), 1)
 
+    def test_domain_indexing_and_both_search_orders_cover_the_cartesian_product(self):
+        axes = {"z": [4, -1, 0], "only": [9], "a": [2, 8], "m": [7, 6, 5, 1]}
+        source = graph(dict.fromkeys(axes, "int"), [node("k", "const", value=0)], "k")
+        space = Domain(Program(source), domain(**axes))
+        names = sorted(axes)
+        expected = [dict(zip(names, values)) for values in product(*(axes[name] for name in names))]
+        self.assertEqual([space.at(i) for i in range(space.size)], expected)
+        for invalid in (-1, space.size, True, 1.0):
+            with self.subTest(index=invalid), self.assertRaises(LangError) as caught:
+                space.at(invalid)
+            self.assertEqual((caught.exception.code, caught.exception.details["path"]), ("INVALID_DOMAIN", "/index"))
+        for strategy in ("directed", "uniform"):
+            order = list(space.indices(strategy, 42, budget=space.size, hints=(5,)))
+            self.assertEqual(sorted(order), list(range(space.size)))
+            for budget in (1, 4, 8, 18):
+                with self.subTest(strategy=strategy, budget=budget):
+                    self.assertEqual(list(space.indices(strategy, 42, budget=budget, hints=(5,))), order[:budget])
+
     def test_domain_rejects_bad_shapes_wrong_types_and_duplicate_structured_values(self):
         # Record order is irrelevant, list order is significant, and bool is not an int.
         record_type = {"record": {"label": "str", "flags": {"list": "int"}}}
@@ -206,15 +225,17 @@ class WitnessTests(unittest.TestCase):
         result = find_witness(source, change(1), change(2), cases, valid, budget=5)
         self.assertEqual((result["status"], result["domain_size"]), ("agree_on_domain", 2))
         invalid_domains = [
-            dict(valid, version=True), dict(valid, extra={}), domain(row=[row]),
-            domain(row=[row], x=[1], missing=[False]), domain(row=[], x=[1]), domain(row=row, x=[1]),
-            domain(row=[row, {"flags": [1, 2], "label": "A"}], x=[1]),
-            domain(row=[row, dict(row, flags=[True, 2])], x=[1]),
-            domain(row=[row], x=[1, 1]), domain(row=[row], x=[1, True]),
+            (dict(valid, version=True), "/version"), (dict(valid, extra={}), ""),
+            (domain(row=[row]), "/inputs"), (domain(row=[row], x=[1], missing=[False]), "/inputs"),
+            (domain(row=[], x=[1]), "/inputs/row"), (domain(row=row, x=[1]), "/inputs/row"),
+            (domain(row=[row, {"flags": [1, 2], "label": "A"}], x=[1]), "/inputs/row/1"),
+            (domain(row=[row, dict(row, flags=[True, 2])], x=[1]), "/inputs/row/1/flags/0"),
+            (domain(row=[row], x=[1, 1]), "/inputs/x/1"), (domain(row=[row], x=[1, True]), "/inputs/x/1"),
         ]
-        for invalid in invalid_domains:
-            with self.subTest(domain=invalid), self.assertRaises(LangError):
+        for invalid, path in invalid_domains:
+            with self.subTest(domain=invalid), self.assertRaises(LangError) as caught:
                 find_witness(source, change(1), change(2), cases, invalid, budget=1)
+            self.assertEqual((caught.exception.code, caught.exception.details["path"]), ("INVALID_DOMAIN", path))
 
     def test_nullary_domain_has_one_assignment_and_large_options_serialize_exactly(self):
         source = graph({}, [node("k", "const", value=0), node("answer", "const", value="ok")], "answer")
